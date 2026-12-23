@@ -18,13 +18,14 @@
 
 - **Private watch rooms:** create a room and share its link. A room has five seats total, including its host.
 - **Public rooms:** join one of the four rooms on the home page. Their current occupancy is shown when the room service is reachable.
-- **Synchronized playback:** room members share play/pause, seeking, and the current video. The host can optionally restrict playback controls to themselves.
+- **Synchronized playback:** every room member can share play/pause and seeking controls with the room. The host can optionally restrict playback controls to themselves.
 - **Video choices:** load YouTube links, supported HTTPS video files (MP4, WebM, or HLS/M3U8), a compatible website video with the optional extension, or a local video file.
 - **Queue and skip votes:** add links to the queue, reorder the list, play a queued item next, and vote to skip the current video.
 - **Watch-party communication:** text chat, typing indicators, emoji reactions, shared cursor indicators, voice chat, camera, and screen sharing.
 - **Local profile and theme:** save a display name and light/dark theme preference on this device. The name is used when joining rooms.
 - **Eight built-in games:** seven multiplayer games and a solo Minesweeper board.
-- **Optional browser extension:** synchronize compatible HTML5 videos on other websites, with an optional chat overlay on those pages.
+- **Optional browser extension:** synchronize compatible HTML5 videos on websites such as Cinejoy, including timeline duration and seek updates, with room-wide playback controls and an optional chat overlay.
+- **Handwritten typography:** the site uses Kalam, an open-source typeface distributed under the SIL Open Font License 1.1.
 - **Interactive visual design:** responsive feature cards, a pointer-reactive watch-stage preview, and a subtle headline tilt. Motion effects respect the reduced-motion preference.
 
 ## Home page
@@ -45,36 +46,37 @@ Create a room or enter its code, then choose a display name. Share the room usin
 
 ### Video and playback
 
-- Paste a YouTube link, HTTPS video-file URL, or HTTPS website URL into the top field and choose **Load tape**. **Queue** adds it to the playlist instead.
+- Paste a YouTube link, HTTPS video-file URL, or HTTPS website URL into the top field and choose **Bring it up**. **Queue** adds it to the playlist instead. Clear the field and press **Bring it up** to stop and clear the current reel.
 - Direct video URLs work when the browser can play their format. HLS/M3U8 playback uses Hls.js where supported. YouTube videos must allow embedding; some videos or sites may block playback.
 - To play a local file, double-click the idle video stage or choose **More → Open local video**. The uploader's browser streams it to the room; other members do not receive a download of the original file.
-- Use the timeline to seek. The transport controls include play/pause, 10-second back/forward, mute, and volume. **Sync** corrects playback drift.
+- Use the timeline to seek. The transport controls include play/pause, 10-second back/forward, mute, and volume. They stay in one row; on narrow screens, scroll the row horizontally. **Sync** corrects playback drift.
 - **Up next** opens the queue. Drag items to reorder them or select an item to play it next. **Skip vote** advances when enough room members vote.
-- **Share tab** opens the browser's screen/tab picker and streams the selected tab or screen. Select tab audio in the browser picker if sound should be included.
-- If an HTTPS website is not directly playable, use the optional extension below or share that tab. Browser/site restrictions still apply.
+- **Share screen** opens the browser's screen/tab picker and streams the selected tab or screen. Select tab audio in the browser picker if sound should be included. When a website is loaded in another tab, **Share this tab** provides the same fallback directly from the room card.
+- If an HTTPS website is not directly playable, use the optional extension below or share that tab. The extension syncs accessible HTML5 videos; browser/site restrictions still apply.
 
 ### Chat, voice, camera, and room controls
 
 - Send text in **Live chat**; use **React** for ❤️, 😂, 😮, 👏, or 🍿. Chat also supports typing indicators.
 - Turn on **Mic** to talk, or hold **V** for push-to-talk. **Camera** shares your camera after you grant permission.
+- Camera previews stack in a vertical strip over the stage so the player keeps its width; camera name labels stay compact in fullscreen.
 - The host can select another person in **Watching now** to mute their microphone or remove them from the room.
 - **Ready** marks your seat as ready. The host can switch playback permissions between **Everyone** and **Host only**.
-- In fullscreen, controls fade after inactivity; moving or interacting brings them back. Chat can be toggled separately, and **Chat opacity** adjusts its transparency.
+- In fullscreen, controls fade after inactivity; moving or interacting brings them back. **Chat pinned** keeps the chat panel visible; **Auto-hide chat** lets it fade after five seconds of inactivity and show again when a new message arrives. **Chat opacity** adjusts its transparency.
 - **Get remote control** opens the extension instructions. **Help** opens the booth manual and guided tour. **Leave** exits the room.
 
 ### Room control reference
 
 | Control | What it does |
 | --- | --- |
-| Load tape | Load the link in the video field |
+| Bring it up | Load the link in the video field; clear the field and press again to clear the reel |
 | Queue | Add the link to the room queue |
-| Share tab | Share a browser tab or screen |
-| Play / Pause | Control playback for the room |
+| Share screen | Share a browser tab or screen |
+| Play / Pause | Control playback for the room using the play/pause icon |
 | « 10s / 10s » | Jump backward or forward ten seconds |
 | Mute / Volume | Adjust playback sound |
 | Mic / Camera | Start or stop your microphone/camera |
 | React | Send an emoji reaction |
-| Chat on/off | Show or hide room chat |
+| Chat pinned / Auto-hide chat | Keep fullscreen chat visible or let it fade while idle and wake on new messages |
 | Full screen | Expand the room stage |
 | Skip vote | Vote to move to the next queued video |
 | Sync | Re-align the video timeline |
@@ -82,7 +84,8 @@ Create a room or enter its code, then choose a display name. Share the room usin
 | Ready | Toggle your ready status |
 | Everyone / Host only | Let everyone control playback or restrict it to the host |
 | Chat opacity | Adjust fullscreen chat transparency |
-| Open local video | Select a video file from your device |
+| Leave room | Exit using the leave icon |
+| Open local video | Select a video file from the device |
 
 ### Keyboard shortcuts
 
@@ -125,9 +128,9 @@ The extension is only needed for compatible HTML5 videos on other websites; buil
 1. **Chrome/Edge:** open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the `extension/` folder.
 2. **Firefox:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `extension/manifest.json`.
 3. Keep the Kalisi room open. Load the video's HTTPS page URL in the room, open that page in another tab, then open the extension popup on the video tab and choose **Control this tab**. Reload the page first if prompted.
-4. Friends open the same page using Kalisi's **Open the page** link and enable **Control this tab** in their own browsers if they want their local video synchronized too.
+4. Friends can control the room reel with the normal Play/Pause, back, forward, and timeline controls. For each friend's local copy to follow the room, install the extension and choose **Control this tab** in that browser too.
 
-The extension synchronizes play, pause, seek, and playback speed when it can access a standard HTML5 video element. Its popup also has a toggle for the chat overlay on video pages. If the page is incompatible, use **Share tab** instead.
+The extension synchronizes play, pause, seek, and playback speed when it can access a standard HTML5 video element. Its popup also has a toggle for the chat overlay on video pages. If the page is incompatible, use **Share screen** instead.
 
 **Permission note:** the current extension manifest grants access to all sites so it can work on arbitrary video pages. Review `extension/manifest.json` before installing, and narrow its host permissions/matches if you only want specific sites. It does not bypass site protections or capture restrictions.
 
@@ -139,7 +142,7 @@ Kalisi is a static site: there is no build step, package installation, API key, 
 py -m http.server 8000
 ```
 
-Open <http://localhost:8000>. Do not open `index.html` directly as a `file://` URL. Internet access is needed for room connections and the external services/assets used by the page (PeerJS, YouTube, Hls.js, QR code, icons, and fonts).
+Open <http://localhost:8000>. Do not open `index.html` directly as a `file://` URL. Internet access is needed for room connections and the external services/assets used by the page (PeerJS, YouTube, Hls.js, QR code, icons, and Kalam from Google Fonts). Kalam is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/).
 
 ## Requirements and limitations
 
@@ -161,4 +164,4 @@ Open <http://localhost:8000>. Do not open `index.html` directly as a `file://` U
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). For room changes, test with at least two browser tabs/devices. Kalisi is released under the [MIT License](./LICENSE).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Room changes should be checked with at least two browser tabs or devices. Kalisi is released under the [MIT License](./LICENSE).

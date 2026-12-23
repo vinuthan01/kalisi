@@ -1,5 +1,5 @@
 // Mic, cursors, popcorn, typing, host tools, queue board, timeline, themes, sounds
-let voice,mic,cameraStream,want=false,ptt=false,known=[],target,ac,tc=0,tt=0;const orbs={},heard={},audioCalls=new Map(),cameraCalls=new Map(),cameraTiles=new Map();
+let voice,mic,cameraStream,want=false,ptt=false,known=[],target,ac,tc=0,tt=0;const orbs={},heard={},blockedAudio=new Set(),audioCalls=new Map(),cameraCalls=new Map(),cameraTiles=new Map();
 const el=(tag,cls,p)=>{const d=document.createElement(tag);d.className=cls;p?.append(d);return d};
 const vid=i=>'vinu-cinema-'+room+'-v'+i;
 const cameraTray=el('div','camera-tray');cameraTray.id='cameraTray';cameraTray.hidden=true;cameraTray.setAttribute('role','region');cameraTray.setAttribute('aria-label','Room cameras');$('stage').append(cameraTray);
@@ -17,20 +17,40 @@ function showCamera(i,stream){
 function removeCamera(i){const key=String(i),tile=cameraTiles.get(key);if(!tile)return;tile.querySelector('video').srcObject=null;tile.remove();cameraTiles.delete(key);cameraTray.hidden=!cameraTiles.size;$('stage').classList.toggle('with-cameras',cameraTiles.size>0)}
 const sendMedia=(i,stream,metadata,calls)=>{
   const key=String(i);if(!stream||!voice||+i===seat||calls.has(key))return;
-  const connection=metadata?voice.call(vid(key),stream,{metadata}):voice.call(vid(key),stream);
+  let connection;
+  try{connection=metadata?voice.call(vid(key),stream,{metadata}):voice.call(vid(key),stream)}
+  catch(error){console.warn(metadata?'Could not start a camera connection.':'Could not start a voice connection.',error);if(!metadata)toast('Could not start voice. Check your connection and try again.');return}
   if(!connection)return;
-  calls.set(key,connection);connection.on('close',()=>{if(calls.get(key)===connection)calls.delete(key)});
-  connection.on('error',error=>console.warn(metadata?'Camera connection failed.':'Voice connection failed.',error))
+  const forget=()=>{if(calls.get(key)===connection)calls.delete(key)};
+  calls.set(key,connection);connection.on('close',forget);
+  connection.on('error',error=>{forget();console.warn(metadata?'Camera connection failed.':'Voice connection failed.',error);if(!metadata)toast('Voice connection failed. Check your connection and microphone permission.')})
 };
 const callAudio=i=>sendMedia(i,mic,null,audioCalls),callCamera=i=>sendMedia(i,cameraStream,{camera:seat},cameraCalls);
 const call=i=>{callAudio(i);callCamera(i)};
+function playIncomingAudio(peer,stream){
+  const audio=heard[peer]||(heard[peer]=new Audio());
+  audio.autoplay=true;audio.playsInline=true;audio.muted=false;audio.volume=1;
+  if(audio.srcObject!==stream)audio.srcObject=stream;
+  audio.play().then(()=>blockedAudio.delete(peer)).catch(error=>{
+    if(error.name==='NotAllowedError'){blockedAudio.add(peer);toast('Incoming voice is blocked by the browser. Click once to enable audio.')}
+    else console.warn('Could not play incoming voice audio.',error)
+  })
+}
+function resumeBlockedAudio(){
+  for(const peer of blockedAudio){const audio=heard[peer];if(audio)audio.play().then(()=>blockedAudio.delete(peer)).catch(error=>{
+    if(error.name!=='NotAllowedError')console.warn('Could not resume incoming voice audio.',error)
+  })}
+}
+addEventListener('pointerdown',resumeBlockedAudio,{capture:true});
+addEventListener('keydown',resumeBlockedAudio,{capture:true});
 function startVoice(){voice=new Peer(vid(seat));
   voice.on('open',()=>{Object.keys(seats).forEach(call);if(typeof callShare==='function')Object.keys(seats).forEach(callShare)});
   voice.on('call',c=>{
     const from=Object.keys(seats).find(i=>c.peer===vid(i));if(from===undefined)return c.close();c.answer();
     if(c.metadata&&'share'in c.metadata){if(+c.metadata.share!==+from)return c.close();c.on('stream',s=>showLive(from,s,c.metadata.localFile||null));c.on('close',()=>{if(liveFrom===+from)hideLive()});return}
     if(c.metadata&&'camera'in c.metadata){if(+c.metadata.camera!==+from)return c.close();c.on('stream',s=>showCamera(from,s));c.on('close',()=>removeCamera(from));return}
-    c.on('stream',s=>{const a=heard[c.peer]||(heard[c.peer]=new Audio());a.srcObject=s;a.play().catch(()=>{})})
+    c.on('stream',s=>playIncomingAudio(c.peer,s));
+    c.on('close',()=>{const audio=heard[c.peer];audio?.pause();if(audio)audio.srcObject=null;delete heard[c.peer];blockedAudio.delete(c.peer)})
   });
   voice.on('error',error=>{if(error.type==='unavailable-id'){audioCalls.forEach(c=>c.close());cameraCalls.forEach(c=>c.close());audioCalls.clear();cameraCalls.clear();voice.destroy();setTimeout(startVoice,3000)}
     else console.warn('Voice connection failed.',error)})
@@ -57,8 +77,19 @@ async function setCamera(on){
 }
 cameraButton.onclick=()=>setCamera(!cameraStream);updateCameraButton();addEventListener('pagehide',stopCamera);
 async function setMic(on){want=on;
-  if(on&&!mic){try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(error){console.error('Could not start the microphone.',error);want=false;return toast('Microphone access was blocked')}Object.keys(seats).forEach(callAudio)}
-  if(!want&&mic){audioCalls.forEach(c=>c.close());audioCalls.clear();mic.getTracks().forEach(t=>t.stop());mic=null}
+  if(on&&!mic){
+    if(!navigator.mediaDevices?.getUserMedia){want=false;return toast('Microphone access needs HTTPS or localhost in a supported browser.')}
+    try{
+      mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+      const tracks=mic.getAudioTracks();
+      if(!tracks.length)throw new Error('The browser returned no microphone audio track.');
+      tracks.forEach(track=>{track.enabled=true});
+    }catch(error){mic?.getTracks().forEach(track=>track.stop());mic=null;console.error('Could not start the microphone.',error);want=false;return toast(error.name==='NotAllowedError'?'Microphone permission was denied. Check the browser site permission.':error.name==='NotFoundError'?'No microphone was found. Check your device.':'Could not start the microphone. Check your device and browser permission.')}
+    const stream=mic;
+    stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{if(mic===stream){mic=null;want=false;audioCalls.forEach(c=>c.close());audioCalls.clear();$('mic').classList.remove('on');toast('Microphone disconnected')}},{once:true}));
+    Object.keys(seats).forEach(callAudio);toast('Microphone is live')
+  }
+  if(!want&&mic){const stream=mic;mic=null;audioCalls.forEach(c=>c.close());audioCalls.clear();stream.getTracks().forEach(t=>t.stop())}
   $('mic').classList.toggle('on',!!mic)}
 function onSeats(){const now=Object.keys(seats);now.filter(i=>!known.includes(i)).forEach(i=>setTimeout(()=>call(i),1500));
   for(const key of cameraTiles.keys())if(+key!==seat&&!seats[key])removeCamera(key);
@@ -90,7 +121,7 @@ $('soon').onclick=()=>{board();$('board').showModal()};
 
 let shown;const reelBase=onReel;
 onReel=s=>{reelBase(s);if($('board').open)board();if(shown===s.v)return;shown=s.v;const m=$('marks');m.textContent='';
-  m.style.backgroundImage=s.v.startsWith('https:')||s.v.startsWith('kalisi-file:')?'none':[1,2,3].map(n=>`url(https://i.ytimg.com/vi/${s.v}/${n}.jpg)`).join()};
+  m.style.backgroundImage=!s.v||s.v.startsWith('https:')||s.v.startsWith('kalisi-file:')?'none':[1,2,3].map(n=>`url(https://i.ytimg.com/vi/${s.v}/${n}.jpg)`).join()};
 function mark(s){const d=ytReady&&player.getDuration();if(!d)return;const i=el('i','',$('marks'));i.style.left=player.getCurrentTime()/d*100+'%';i.style.background=COL[s]}
 
 addEventListener('click',e=>{if(!e.target.closest('button,summary'))return;navigator.vibrate?.(10);if($('quiet').checked)return;

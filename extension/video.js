@@ -11,11 +11,11 @@ function ui(){if(box)return;api.storage.local.get('chat').then(o=>{on=o.chat!==f
   list=r.getElementById('l');input=r.querySelector('input');
   for(const k of['keydown','keyup','keypress'])input.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Enter'&&input.value.trim()){api.runtime.sendMessage({t:'say',text:input.value.trim()});input.value=''}});
   r.querySelector('button').onclick=()=>{on=!on;list.hidden=input.hidden=!on;api.storage.local.set({chat:on})}}
-let watching;const report=()=>{const v=main();if(v)api.runtime.sendMessage({t:'rstate',playing:!v.paused})};
+let watching;const report=()=>{const v=main();if(v)api.runtime.sendMessage({t:'rstate',playing:!v.paused,time:v.currentTime,duration:Number.isFinite(v.duration)?v.duration:0,rate:v.playbackRate})};
 api.runtime.onMessage.addListener(m=>{
   if(m.t==='watch'){watching=watching||setInterval(report,1000);return}
-  if(m.t==='remote'){const v=main();if(!v)return;quiet=Date.now()+900;if(m.c==='play')v.play().catch(()=>{});else if(m.c==='pause')v.pause();else v.currentTime+=m.c==='back'?-10:10;setTimeout(report,200);return}
+  if(m.t==='remote'){const v=main();if(!v)return;quiet=Date.now()+900;if(m.c==='play')v.play().catch(error=>console.warn('Remote play was blocked by the site or browser.',error));else if(m.c==='pause')v.pause();else if(m.c==='seek'&&Number.isFinite(m.time))v.currentTime=Math.min(v.duration||Infinity,Math.max(0,m.time));else if(m.c==='back')v.currentTime=Math.max(0,v.currentTime-10);else if(m.c==='fwd')v.currentTime=Math.min(v.duration||Infinity,v.currentTime+10);setTimeout(report,200);return}
   if(m.t==='chat'){if(!main())return;ui();attach();if(!on)return;const p=document.createElement('p');p.textContent=m.name+': '+m.text;p.style.borderLeft='4px solid '+m.color;list.append(p);setTimeout(()=>p.remove(),8000);return}
   const v=main();if(m.t!=='cmd'||!v)return;ui();attach();
   const seek=Math.abs(v.currentTime-m.time)>1.5,flip=m.playing===v.paused,rate=v.playbackRate!==m.rate;if(!(seek||flip||rate))return;
-  quiet=Date.now()+900;if(seek)v.currentTime=m.time;v.playbackRate=m.rate;m.playing?v.play().catch(()=>{}):v.pause()});
+  quiet=Date.now()+900;if(seek&&Number.isFinite(m.time))v.currentTime=Math.min(v.duration||Infinity,Math.max(0,m.time));if(Number.isFinite(m.rate)&&m.rate>0)v.playbackRate=m.rate;m.playing?v.play().catch(error=>console.warn('Website video playback was blocked by the site or browser.',error)):v.pause()});

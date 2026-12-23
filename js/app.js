@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),COL=['#FF5A5F','#FFB547','#3DFFB0','#3DD6FF','#A66BFF'],EMO=['❤️','😂','😮','👏','🍿'];
 let sync,seat=-1,seats={},state=null,player,ytReady=false;
 const room=location.hash.slice(1).replace(/[^\w-]/g,'');
-$('code').textContent=room;
+$('code').textContent=room.toUpperCase();
 $('roomCode').textContent=room.toUpperCase();
 window.onhashchange=()=>location.reload();
 const hasYouTubeVideo=()=>Boolean(state?.v&&!state.web&&!state.v.startsWith('kalisi-file:'));
@@ -13,9 +13,19 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{contr
 const name=()=>seats[seat]?.name||'Someone';
 const toast=t=>{if($('toasts').lastChild?.textContent===t)return;const d=document.createElement('div');d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),3500)};
 const expected=()=>state.time+(state.playing?(sync.now()-state.at)/1000:0);
-function send(change){if(!state||!ytReady||locked())return;const t=Math.max(0,expected());sync.set('live/state',{...state,time:t,at:sync.now()+(change.playing&&t<1?3000:0),by:name(),...change})}
+function send(change){if(!state||(!ytReady&&!state.web&&!state.v?.startsWith('kalisi-file:'))||locked())return;const t=Math.max(0,expected());sync.set('live/state',{...state,time:t,at:sync.now()+(change.playing&&t<1?3000:0),by:name(),...change})}
 function apply(){
-  if(!state?.v){$('idle').hidden=false;$('file').hidden=true;player?.pauseVideo?.();return}
+  if(!state?.v){
+    onReel(state||{});
+    $('idle').hidden=false;$('idle').removeAttribute('aria-hidden');
+    $('file').hidden=true;$('file').removeAttribute('src');$('file').load?.();
+    player?.pauseVideo?.();player?.stopVideo?.();
+    $('screen').classList.remove('tap');
+    window.KalisiWebReset?.();
+    liveFrom!=null&&window.KalisiSharing?.stop?.();
+    $('seek').value=0;updateSeekTrack();$('now').textContent='Ready when you are';
+    return
+  }
   if(state?.web)return webApply();
   if(state?.v?.startsWith('kalisi-file:')&&Number(state.v.split(':')[1])!==seat){
     onReel(state);
@@ -41,6 +51,7 @@ function float(e){const d=document.createElement('b');d.textContent=e;d.style.le
 const chatOverlay=Object.assign(document.createElement('div'),{id:'chatOverlay'});
 chatOverlay.setAttribute('aria-live','polite');$('screen').append(chatOverlay);
 function message(m,old){
+  if(!old)window.KalisiChatActivity?.();
   if(!old&&state?.web)postMessage({kalisi:'out',m:{t:'chat',name:m.name,text:m.text||m.emoji,color:COL[m.seat]}},'*');
   if(m.emoji){if(!old){float(m.emoji);mark(m.seat)}return}
   const transient=!old&&state?.playing&&$('room').classList.contains('fs')&&!$('room').classList.contains('nochat');
@@ -73,8 +84,20 @@ $('enter').onclick=async()=>{
 };
 $('load').onclick=()=>{const m=$('url').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);if(!m)return toast('Paste a YouTube video link');sync.set('live/state',{v:m[1],playing:false,time:0,at:sync.now(),by:name()})};
 $('play').onclick=()=>state&&send({playing:!state.playing});
-const jump=s=>ytReady&&send({time:Math.max(0,player.getCurrentTime()+s)});
+const jump=s=>state?.web?send({time:Math.max(0,expected()+s)}):ytReady&&send({time:Math.max(0,player.getCurrentTime()+s)});
+function updateSeekTrack(){
+  const seek=$('seek'),max=Number(seek.max)||1000;
+  seek.style.setProperty('--seek-progress',`${Math.max(0,Math.min(100,Number(seek.value)/max*100))}%`)
+}
+window.KalisiUpdateSeekTrack=updateSeekTrack;
+$('seek').addEventListener('input',updateSeekTrack);
+updateSeekTrack();
 $('seek').onchange=e=>{
+  if(state?.web){
+    const duration=Number(state.duration);
+    if(!duration)return toast('The website video timeline is still loading');
+    sync.set('live/state',{...state,time:e.target.value/1000*duration,at:sync.now(),by:name()});return
+  }
   if(state?.v?.startsWith('kalisi-file:')&&Number(state.v.split(':')[1])!==seat){
     if(!state.duration)return toast('The shared video is still loading');
     sync.emit({k:'rc',c:'seek',time:e.target.value/1000*state.duration});return
@@ -98,14 +121,17 @@ document.onkeydown=e=>{
   else if(k==='enter')$('say').focus();else if(k==='arrowleft')jump(-5);else if(k==='arrowright')jump(5);else if(EMO[k-1])chat({emoji:EMO[k-1]});
 };
 setInterval(()=>{
-  if(!state||!ytReady||!player.getDuration)return;
+  if(!state)return;
+  if(state.web){const duration=Number(state.duration);if(duration&&document.activeElement!==$('seek'))$('seek').value=Math.min(1000,Math.max(0,expected()/duration*1000));updateSeekTrack();$('drift').textContent='';return}
+  if(!ytReady||!player.getDuration)return;
   if(state.v?.startsWith('kalisi-file:')&&Number(state.v.split(':')[1])!==seat){
     if(state.duration&&document.activeElement!==$('seek'))$('seek').value=Math.min(1000,Math.max(0,expected()/state.duration*1000));
-    $('drift').textContent='';return
+    updateSeekTrack();$('drift').textContent='';return
   }
   if(state.web||liveFrom!=null){$('drift').textContent='';return}
   const d=player.getCurrentTime()-expected(),len=player.getDuration();
   if(len&&document.activeElement!==$('seek'))$('seek').value=player.getCurrentTime()/len*1000;
+  updateSeekTrack();
   $('drift').style.color=Math.abs(d)<.5?'#3DFFB0':Math.abs(d)<1.5?'#FFB547':'#FF5A5F';$('drift').textContent=(d>=0?'+':'')+d.toFixed(1)+'s';
   if(state.playing&&player.getPlayerState()===1&&Math.abs(d)>CONFIG.maxDrift)player.seekTo(expected(),true);
 },2000);

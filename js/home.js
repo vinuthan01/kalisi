@@ -7,7 +7,7 @@ window.KalisiLocalFiles={
 };
 function dual(yt){
   const v=$('file');let url='',cur=yt,hls;
-  const file={getVideoData:()=>({video_id:url}),seekTo:t=>v.currentTime=t,playVideo:()=>v.play().catch(()=>{}),pauseVideo:()=>v.pause(),getCurrentTime:()=>v.currentTime,getDuration:()=>v.duration||0,getPlayerState:()=>v.paused?2:v.readyState<3?3:1,setVolume:n=>v.volume=n/100,isMuted:()=>v.muted,mute:()=>v.muted=true,unMute:()=>v.muted=false};
+  const file={getVideoData:()=>({video_id:url}),seekTo:t=>v.currentTime=t,playVideo:()=>v.play().catch(()=>{}),pauseVideo:()=>v.pause(),stopVideo:()=>{v.pause();v.removeAttribute('src');v.load();hls?.destroy();hls=null;url='';yt.stopVideo?.()},getCurrentTime:()=>v.currentTime,getDuration:()=>v.duration||0,getPlayerState:()=>v.paused?2:v.readyState<3?3:1,setVolume:n=>v.volume=n/100,isMuted:()=>v.muted,mute:()=>v.muted=true,unMute:()=>v.muted=false};
   const load=go=>(id,t)=>{const previous=cur,local=window.KalisiLocalFiles.resolve(id),remoteFile=id.startsWith('kalisi-file:')&&!local,f=id.startsWith('https:')||!!local||remoteFile;previous.pauseVideo();cur=f?file:yt;v.hidden=!f;
     if(!f)return yt[go?'loadVideoById':'cueVideoById'](id,t);
     url=id;hls?.destroy();

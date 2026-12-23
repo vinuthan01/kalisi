@@ -32,9 +32,6 @@ const updateFileNotice=()=>{
 };
 window.KalisiFileUI={wait:updateFileNotice};
 const filePicker=document.createElement('input');filePicker.type='file';filePicker.accept='video/*';filePicker.hidden=true;filePicker.setAttribute('aria-label','Choose a local video');document.body.append(filePicker);
-const idleHint=document.createElement('small');idleHint.className='local-video-hint';idleHint.textContent='Double-click the screen to open a local video';
-$('idle').querySelector('p').append(document.createElement('br'),idleHint);
-$('screen').title='Double-click to open a local video';
 let screenClickTimer=null;const singleScreenClick=$('screen').onclick;
 $('screen').onclick=e=>{clearTimeout(screenClickTimer);if(e.detail>1)return;screenClickTimer=setTimeout(()=>singleScreenClick?.call($('screen'),e),220)};
 $('screen').addEventListener('dblclick',e=>{if(e.target.closest?.('button,input,summary'))return;e.preventDefault();e.stopPropagation();clearTimeout(screenClickTimer);filePicker.click()});
@@ -59,6 +56,7 @@ function stopShare(){
   fileAudioOutput?.disconnect();fileAudioOutput=null;
   shareCalls.forEach(c=>c.close());shareCalls=[];sync.emit({k:'share',on:0});hideLive();shareUI(false)
 }
+window.KalisiSharing={stop:stopShare};
 function clearPendingFile(){
   if(!pendingFileHandlers)return;
   const video=$('file');video.removeEventListener('loadedmetadata',pendingFileHandlers.loaded);video.removeEventListener('error',pendingFileHandlers.error);
@@ -136,7 +134,7 @@ function doRc(c,from,time){
     else if(c==='seek'&&Number.isFinite(time))send({time:Math.max(0,time)});
     return
   }
-  if(remote)postMessage({kalisi:'out',m:{t:'remote',c}},'*');
+  if(remote)postMessage({kalisi:'out',m:{t:'remote',c,time}},'*');
   else toast((seats[from]?.name||'A friend')+' wants to '+WANT[c])
 }
 function rc(c){
@@ -153,6 +151,10 @@ const playBase=$('play').onclick;$('play').onclick=()=>{
   return liveFrom!=null?rc(rPlaying?'pause':'play'):playBase()
 };
 const jumpShared=amount=>{
+  if(state?.web){
+    sync.set('live/state',{...state,time:Math.max(0,expected()+amount),at:sync.now(),by:name()});
+    return
+  }
   if(isLocalFile(state?.v)){if(fileOwner(state.v)===seat&&!localFileShare)return jump(amount);return rc(amount<0?'back':'fwd')}
   return liveFrom!=null?rc(amount<0?'back':'fwd'):jump(amount)
 };

@@ -2,27 +2,47 @@
 let ext=false,idleT,chatHideT,chatOn=true;const isWeb=v=>v.startsWith('https:')&&!/\.(mp4|webm|m3u8)(\?|$)/i.test(v);
 const resetChatVisibility=()=>{
   const room=$('room');clearTimeout(chatHideT);room.classList.remove('chat-idle');
-  if(chatOn&&room.classList.contains('fs')&&room.classList.contains('playing'))
+  if(!chatOn&&room.classList.contains('fs'))
     chatHideT=setTimeout(()=>room.classList.add('chat-idle'),5000)
 };
+window.KalisiChatActivity=()=>{
+  if(!$('room').classList.contains('fs')||chatOn)return;
+  $('room').classList.remove('chat-idle');
+  resetChatVisibility();
+};
 const toExt=m=>postMessage({kalisi:'out',m},'*');
-const card=el('div','',$('screen'));card.id='webcard';card.hidden=true;card.innerHTML='<h2></h2><p></p><button id="openWeb">Open the page</button>';
+const card=el('div','',$('screen'));card.id='webcard';card.hidden=true;
+card.innerHTML='<h2></h2><p></p><div class="webcard-actions"><button id="openWeb">Open in new tab</button><button id="shareWeb">Share this tab</button></div>';
+window.KalisiWebReset=()=>{card.hidden=true};
 $('openWeb').onclick=e=>e.stopPropagation()||open(state.v,'_blank','noopener');
+$('shareWeb').onclick=e=>{e.stopPropagation();$('share').click()};
 function webApply(){onReel(state);card.hidden=false;card.children[0].textContent='Now showing on '+new URL(state.v).hostname;
-  card.children[1].textContent=ext?'Play in the other tab; Kalisi syncs controls when the site exposes its HTML5 video.':'Choose Share screen and select the movie tab; the shared video appears here for everyone. Site capture restrictions may apply.';
+  card.children[1].textContent=ext?'The linked video is connected. Any room member can play, pause, or seek; controls follow the site video.':'For video sync, open the page in a tab and connect the Kalisi extension. If the site blocks it, choose Share this tab to stream the page to everyone.';
   toExt({t:'cmd',url:state.v,playing:state.playing,time:Math.max(0,expected()),rate:state.rate||1})}
 const r3=onReel;onReel=s=>{r3(s);card.hidden=!s.web;resetChatVisibility()};
 setInterval(()=>{if(state?.web&&ext)webApply()},4000);
+function updateWebsiteState(m){
+  if(!state?.web||locked())return;
+  const next={...state};
+  if(typeof m.playing==='boolean')next.playing=m.playing;
+  if(Number.isFinite(m.time)&&m.time>=0)next.time=m.time;
+  if(Number.isFinite(m.duration)&&m.duration>0)next.duration=m.duration;
+  if(Number.isFinite(m.rate)&&m.rate>0)next.rate=m.rate;
+  const changed=next.playing!==state.playing||next.rate!==state.rate||
+    (Number.isFinite(m.time)&&Math.abs(expected()-next.time)>.75)||
+    (Number.isFinite(next.duration)&&next.duration!==state.duration);
+  if(changed)sync.set('live/state',{...next,at:sync.now(),by:name()})
+}
 addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d?.kalisi)return;
   if(d.kalisi==='hello'){ext=true;if(state?.web)webApply()}
   if(d.kalisi==='in'){const m=d.m;
-    if(m.t==='ev'&&state?.web&&!locked())sync.set('live/state',{...state,playing:m.playing,time:m.time,rate:m.rate,at:sync.now(),by:name()});
+    if(m.t==='ev'||m.t==='rstate')updateWebsiteState(m);
     if(m.t==='say')chat({text:String(m.text).slice(0,200)})}});
 postMessage({kalisi:'ping'},'*');
 const setChat=on=>{chatOn=on;$('room').classList.toggle('nochat',!on);$('chatBtn').classList.toggle('on',on);$('chatBtn').setAttribute('aria-pressed',String(on));resetChatVisibility();
-  const label=on?'Hide chat (C)':'Show chat (C)';
+  const label=on?'Keep chat visible (C)':'Auto-hide chat when idle (C)';
   if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl($('chatBtn'),'message-circle',label);
-  else{$('chatBtnLabel').textContent=on?'Chat on':'Chat off';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
+  else{$('chatBtnLabel').textContent=on?'Chat pinned':'Auto-hide chat';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
   try{localStorage.kalisiChat=on?1:0}catch{}};
 try{chatOn=localStorage.kalisiChat!=='0'}catch{}setChat(chatOn);
 $('chatBtn').onclick=()=>setChat(!chatOn);

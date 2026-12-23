@@ -16,15 +16,16 @@ const micBase=setMic;setMic=async on=>{await micBase(on);cancelAnimationFrame(me
   (function f(){a.getByteTimeDomainData(d);const level=Math.min(1,Math.max(0,(Math.max(...d)-128)/24)),button=$('mic');button.style.setProperty('--mic-level',String(level));button.style.setProperty('--mic-scale',String(1+level*.12));meterId=requestAnimationFrame(f)})()};
 function glow(src){const c=el('canvas','');c.width=c.height=1;const x=c.getContext('2d');try{x.drawImage(src,0,0,1,1);const[r,g,b]=x.getImageData(0,0,1,1).data;$('room').style.setProperty('--glow',`rgb(${r},${g},${b})`)}catch{}}
 let tinted;const reel2=onReel;onReel=s=>{reel2(s);
-  $('now').textContent=s.playing?'Now showing':s.time?'Intermission, paused by '+s.by:'Ready when you are';
-  if(tinted!==s.v&&!s.v.startsWith('https:')&&!s.v.startsWith('kalisi-file:')){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>glow(i);i.src=`https://i.ytimg.com/vi/${s.v}/mqdefault.jpg`}tinted=s.v};
+  $('now').textContent=!s?.v?'Ready when you are':s.playing?'Now showing':s.time?'Intermission, paused by '+s.by:'Ready when you are';
+  if(!s?.v){tinted='';$('room').style.removeProperty('--glow');return}
+  if(tinted!==s.v&&!s.v.startsWith('https:')&&!s.v.startsWith('kalisi-file:')){const id=s.v,i=new Image();i.crossOrigin='anonymous';i.onload=()=>{if(tinted===id)glow(i)};i.src=`https://i.ytimg.com/vi/${id}/mqdefault.jpg`}tinted=s.v};
 const seatsBase=onSeats;onSeats=()=>{seatsBase();const a=Object.values(seats);if(a.length>1&&a.every(s=>s.ready))toast('Everyone is ready')};
 const sp=el('div','loading-skeleton',$('screen'));sp.id='spin';sp.setAttribute('role','status');sp.setAttribute('aria-live','polite');sp.setAttribute('aria-label','Loading video');
 const skeleton=el('div','skeleton-shell',sp);el('span','skeleton-label',skeleton).textContent='PREPARING YOUR SCREEN';
 el('div','skeleton-screen',skeleton);el('span','skeleton-line',skeleton);el('span','skeleton-line short',skeleton);sp.hidden=true;
 $('send').onclick=()=>$('say').onkeydown({key:'Enter',target:$('say')});
 $('enter').addEventListener('click',()=>$('msg').textContent='Threading the film…');
-$('ticket').prepend(Object.assign(el('h2',''),{textContent:'Room '+room}));
+const ticketHeading=el('h2','');ticketHeading.append('Room ',Object.assign(el('span','room-code'),{textContent:room.toUpperCase()}));$('ticket').prepend(ticketHeading);
 $('fullLabel').textContent='Full screen';
 const updateFullscreenControl=()=>{
   const active=!!document.fullscreenElement||$('room').classList.contains('pseudo')||$('room').classList.contains('fs'),label=active?'Exit full screen (F)':'Full screen (F)';
@@ -40,7 +41,7 @@ const tourBase=tour;tour=i=>{tourBase(i);const s=STEPS[i];torch.hidden=!s;if(!s)
   torch.style.background=`radial-gradient(circle at ${r.x+r.width/2}px ${r.y+r.height/2}px,#0000 55px,#000c 110px)`};
 const setIconControl=(node,icon,label)=>{
   let glyph=node.querySelector('[data-lucide]'),caption=node.querySelector('span')||document.createElement('span'),render=false;
-  caption.textContent=label;caption.classList.add('visually-hidden');
+  if(caption.textContent!==label)caption.textContent=label;caption.classList.add('visually-hidden');
   if(!glyph){glyph=document.createElement('i');node.replaceChildren(glyph,caption);render=true}
   else{if(glyph.dataset.lucide!==icon){const replacement=document.createElement('i');glyph.replaceWith(replacement);glyph=replacement;render=true}if(!node.contains(caption))node.append(caption)}
   glyph.dataset.lucide=icon;glyph.setAttribute('aria-hidden','true');node.classList.add('icon-control');
@@ -54,9 +55,15 @@ if(window.lucide){
   setIconControl($('help'),'circle-help','Help and keyboard shortcuts');
   setIconControl($('emo').previousElementSibling,'smile','Send a reaction');
   setIconControl($('more').querySelector('summary'),'settings','More room options');
+  setIconControl($('mic'),'mic','Microphone (hold V to talk)');
   setIconControl($('camera'),cameraStream?'video':'video-off',cameraStream?'Turn camera off':'Turn camera on');
   setIconControl($('mute'),ytReady&&player.isMuted()?'volume-x':'volume-2',ytReady&&player.isMuted()?'Unmute (M)':'Mute (M)');
-  setIconControl($('chatBtn'),'message-circle','Hide chat (C)');
+  setIconControl($('chatBtn'),'message-circle','Keep chat visible (C)');
+  setIconControl($('leave'),'log-out','Leave room');
+  $('leave').classList.add('icon-only');
+  const syncPlaybackIcon=()=>{const playing=$('playLabel').textContent==='Pause';setIconControl($('play'),playing?'pause':'play',playing?'Pause':'Play');$('play').classList.add('icon-only')};
+  new MutationObserver(syncPlaybackIcon).observe($('playLabel'),{childList:true,characterData:true,subtree:true});
+  syncPlaybackIcon();
   updateFullscreenControl();
   window.lucide.createIcons()
 }
