@@ -715,7 +715,7 @@ option{background:var(--bg);color:var(--text)}
 }
 @media(max-width:360px){
   #home .nav{gap:4px;padding-inline:8px}
-  #home .brand-script{display:none}
+  
   #home .command-toggle span{padding-inline:3px;font-size:9px}
   #home .links{gap:1px}
 }
@@ -1051,4 +1051,3 @@ option{background:var(--bg);color:var(--text)}
   #home .theme-toggle{grid-area:theme;width:34px;padding:0;gap:0}
   .profile-label,.theme-label{display:none}
 }
-@media(max-width:420px){#home .brand-script{display:none}}
