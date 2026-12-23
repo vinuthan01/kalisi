@@ -9,6 +9,18 @@
     try{localStorage.setItem('kalisi-theme',dark?'dark':'light')}catch(error){console.warn('Could not save the theme preference.',error)}
   })
 })();
+(()=>{
+  const root=document.documentElement,homeNav=document.querySelector('#home .nav');
+  let style='handwritten';
+  try{style=localStorage.getItem('kalisi-font-style')==='normal'?'normal':'handwritten'}catch(error){console.warn('Could not read the saved font style.',error)}
+  root.dataset.font=style;
+  if(!homeNav)return;
+  const button=document.createElement('button');button.type='button';button.className='font-toggle';
+  button.innerHTML='<span class="font-icon" aria-hidden="true">Aa</span><span class="font-label"></span>';
+  homeNav.insertBefore(button,homeNav.querySelector('.theme-toggle'));
+  const apply=()=>{const normal=style==='normal';root.dataset.font=style;button.querySelector('.font-label').textContent=normal?'Normal':'Hand';button.setAttribute('aria-pressed',String(normal));button.setAttribute('aria-label',`Switch to ${normal?'handwritten':'normal'} text`);button.title=`Text style: ${normal?'normal':'handwritten'}`};
+  apply();button.addEventListener('click',()=>{style=style==='normal'?'handwritten':'normal';apply();try{localStorage.setItem('kalisi-font-style',style)}catch(error){console.warn('Could not save the font style.',error)}})
+})();
 (()=>{const sc=$('screen'),stage=document.querySelector('.home-stage'),copy=document.querySelector('#home .copy'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const side of['l','r','t','b']){const h=el('i','grip g'+side,sc);h.title='Drag to resize, double-click to reset';h.onclick=e=>e.stopPropagation();h.ondblclick=()=>sc.style.width='';
   h.onpointerdown=e=>h.setPointerCapture(e.pointerId);h.onpointermove=e=>{if(!h.hasPointerCapture(e.pointerId))return;const r=sc.getBoundingClientRect(),w='lr'.includes(side)?Math.abs(e.clientX-r.x-r.width/2)*2:Math.abs(e.clientY-r.y-r.height/2)*32/9;sc.style.width=Math.max(320,Math.min(w,$('stage').clientWidth))+'px'}}
