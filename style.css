@@ -1065,3 +1065,8 @@ option{background:var(--bg);color:var(--text)}
 :root[data-font="normal"] body,:root[data-font="normal"] body *{
   font-family:Arial,Helvetica,sans-serif!important;letter-spacing:normal!important;font-style:normal!important
 }
+
+/* Bigger room code; the live/watching text is hidden to make space */
+#room .room-meta{font-size:13px;gap:6px}
+#room .room-meta i,#room .room-meta #watchCount{display:none}
+#room #roomCode{font-size:20px;line-height:1}
