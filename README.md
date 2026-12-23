@@ -2,7 +2,7 @@
 
 **Watch together, wherever you are.** Kalisi is a free browser watch party for up to five people, with synchronized playback, live chat, voice, video, screen sharing, and games. No account is needed.
 
-**GitHub Pages URL (after publishing):** [https://vinuthan01.github.io/kalisi/](https://vinuthan01.github.io/kalisi/) · **Source:** [github.com/vinuthan01/kalisi](https://github.com/vinuthan01/kalisi)
+**Site:** [vinuthan01.github.io/kalisi](https://vinuthan01.github.io/kalisi/) · **Source:** [github.com/vinuthan01/kalisi](https://github.com/vinuthan01/kalisi)
 
 ## Screenshots
 
@@ -140,17 +140,6 @@ py -m http.server 8000
 ```
 
 Open <http://localhost:8000>. Do not open `index.html` directly as a `file://` URL. Internet access is needed for room connections and the external services/assets used by the page (PeerJS, YouTube, Hls.js, QR code, icons, and fonts).
-
-## Publish this project with GitHub Pages
-
-This project is intended for [github.com/vinuthan01/kalisi](https://github.com/vinuthan01/kalisi). Once GitHub Pages is enabled and its deployment completes, the site URL will be [https://vinuthan01.github.io/kalisi/](https://vinuthan01.github.io/kalisi/).
-
-1. Upload the **contents** of this project folder to the repository root so `index.html` is at the top level. Keep `js/`, `extension/`, and `screenshots/` intact.
-2. Open the repository's **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/(root)`, then save.
-4. Wait for the Pages deployment to finish, then open `https://vinuthan01.github.io/kalisi/`.
-
-The site uses relative asset paths and includes `404.html` for project-site routes. If you change the repository/site URL, also update the Kalisi URL match entries in `extension/manifest.json` and rebuild `kalisi-extension.zip`.
 
 ## Requirements and limitations
 
