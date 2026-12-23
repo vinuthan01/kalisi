@@ -1,15 +1,30 @@
 // Any website: bridge to the Kalisi Sync extension. Also: fullscreen chat toggle
 let ext=false,idleT,chatHideT,chatOn=true;const isWeb=v=>v.startsWith('https:')&&!/\.(mp4|webm|m3u8)(\?|$)/i.test(v);
+// Fullscreen chat: only the message text, gone after 5 seconds, back on mouse move, pause or a new message
+const fsChat=document.createElement('div');fsChat.id='fsChat';fsChat.setAttribute('aria-live','polite');$('room').append(fsChat);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#fsChat{display:none}
+#room.fs #fsChat{display:flex;flex-direction:column;gap:6px;position:fixed;right:20px;bottom:clamp(150px,24vh,230px);width:min(340px,70vw);z-index:30;pointer-events:none;text-align:right;color:#fff;font-size:16px;text-shadow:0 1px 3px #000,0 0 8px #000;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+#room.fs:not(.nochat) #fsChat.show{opacity:var(--fs-chat,1)}
+#room.fs #chatOverlay,#room.fs #chat h3,#room.fs #log,#room.fs #typing{display:none!important}
+#room.fs aside,#room.fs #chat{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
+#room.fs aside::before,#room.fs aside::after,#room.fs #chat::before,#room.fs #chat::after{display:none!important}
+#room.fs #chat .send{display:flex!important;opacity:0}
+#room.fs #chat .send:focus-within{opacity:1;pointer-events:auto}
+</style>`);
+let fsChatT;
 const resetChatVisibility=()=>{
-  const room=$('room');clearTimeout(chatHideT);room.classList.remove('chat-idle');
-  if(!chatOn&&room.classList.contains('fs'))
-    chatHideT=setTimeout(()=>room.classList.add('chat-idle'),5000)
+  clearTimeout(fsChatT);fsChat.classList.add('show');
+  fsChatT=setTimeout(()=>fsChat.classList.remove('show'),5000)
 };
-window.KalisiChatActivity=()=>{
-  if(!$('room').classList.contains('fs')||chatOn)return;
-  $('room').classList.remove('chat-idle');
-  resetChatVisibility();
+const baseMessage=message;
+message=(m,old)=>{
+  baseMessage(m,old);if(m.emoji)return;
+  const p=document.createElement('div'),who=document.createElement('strong');who.textContent=m.name+': ';who.style.color=COL[m.seat];
+  p.append(who,m.text);fsChat.append(p);while(fsChat.children.length>5)fsChat.firstElementChild.remove();
+  if(!old)resetChatVisibility()
 };
+$('fade').addEventListener('input',e=>fsChat.style.setProperty('--fs-chat',e.target.value/100));
 const toExt=m=>postMessage({kalisi:'out',m},'*');
 const card=el('div','',$('screen'));card.id='webcard';card.hidden=true;
 card.innerHTML='<h2></h2><p></p><div class="webcard-actions"><button id="openWeb">1. Open movie tab</button><button id="shareWeb">2. Share that tab</button></div>';
@@ -21,7 +36,7 @@ $('shareWeb').onclick=e=>{e.stopPropagation();$('share').click()};
 function webApply(){onReel(state);card.hidden=false;card.children[0].textContent='Now showing on '+new URL(state.v).hostname;
   card.children[1].textContent=ext?'The linked video is connected. Any room member can play, pause, or seek; controls follow the site video.':'One person opens the movie, comes back here, shares that tab and turns on tab audio. Friends install nothing.';
   toExt({t:'cmd',url:state.v,playing:state.playing,time:Math.max(0,expected()),rate:state.rate||1})}
-const r3=onReel;onReel=s=>{r3(s);card.hidden=!s.web;resetChatVisibility()};
+let wasPlaying=false;const r3=onReel;onReel=s=>{r3(s);if(wasPlaying&&!s.playing)resetChatVisibility();wasPlaying=!!s.playing;card.hidden=!s.web};
 setInterval(()=>{if(state?.web&&ext)webApply()},4000);
 function updateWebsiteState(m){
   if(!state?.web||locked())return;
@@ -42,11 +57,11 @@ addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d?.kalisi)r
     if(m.t==='say')chat({text:String(m.text).slice(0,200)})}});
 postMessage({kalisi:'ping'},'*');
 const setChat=on=>{chatOn=on;$('room').classList.toggle('nochat',!on);$('chatBtn').classList.toggle('on',on);$('chatBtn').setAttribute('aria-pressed',String(on));resetChatVisibility();
-  const label=on?'Keep chat visible (C)':'Auto-hide chat when idle (C)';
+  const label=on?'Hide fullscreen chat (C)':'Show fullscreen chat (C)';
   if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl($('chatBtn'),'message-circle',label);
-  else{$('chatBtnLabel').textContent=on?'Chat pinned':'Auto-hide chat';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
-  try{localStorage.kalisiChat=on?1:0}catch{}};
-try{chatOn=localStorage.kalisiChat!=='0'}catch{}setChat(chatOn);
+  else{$('chatBtnLabel').textContent=on?'Chat on':'Chat off';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
+  try{localStorage.kalisiFsChat=on?1:0}catch{}};
+try{chatOn=localStorage.kalisiFsChat!=='0'}catch{}setChat(chatOn);
 $('chatBtn').onclick=()=>setChat(!chatOn);
 addEventListener('keydown',e=>{if(e.key==='c'&&!e.target.matches('input'))$('chatBtn').click()});
 $('room').addEventListener('mousemove',()=>{$('room').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('room').classList.add('idle'),3000);resetChatVisibility()});
@@ -55,4 +70,5 @@ $('room').addEventListener('keydown',resetChatVisibility);
 $('seek').addEventListener('input',resetChatVisibility);
 $('seek').addEventListener('change',resetChatVisibility);
 $('full').addEventListener('click',()=>setTimeout(resetChatVisibility,0));
+$('play').addEventListener('click',resetChatVisibility);
 document.addEventListener('fullscreenchange',resetChatVisibility);
