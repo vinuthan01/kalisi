@@ -12,12 +12,14 @@ window.KalisiChatActivity=()=>{
 };
 const toExt=m=>postMessage({kalisi:'out',m},'*');
 const card=el('div','',$('screen'));card.id='webcard';card.hidden=true;
-card.innerHTML='<h2></h2><p></p><div class="webcard-actions"><button id="openWeb">Open in new tab</button><button id="shareWeb">Share this tab</button></div>';
+card.innerHTML='<h2></h2><p></p><div class="webcard-actions"><button id="openWeb">1. Open movie tab</button><button id="shareWeb">2. Share that tab</button></div>';
 window.KalisiWebReset=()=>{card.hidden=true};
+// The live stream must sit above this card, or the shared video plays hidden behind it
+document.head.insertAdjacentHTML('beforeend','<style>#screen:has(#live:not([hidden])) #webcard{display:none}</style>');
 $('openWeb').onclick=e=>e.stopPropagation()||open(state.v,'_blank','noopener');
 $('shareWeb').onclick=e=>{e.stopPropagation();$('share').click()};
 function webApply(){onReel(state);card.hidden=false;card.children[0].textContent='Now showing on '+new URL(state.v).hostname;
-  card.children[1].textContent=ext?'The linked video is connected. Any room member can play, pause, or seek; controls follow the site video.':'For video sync, open the page in a tab and connect the Kalisi extension. If the site blocks it, choose Share this tab to stream the page to everyone.';
+  card.children[1].textContent=ext?'The linked video is connected. Any room member can play, pause, or seek; controls follow the site video.':'One person opens the movie, comes back here, shares that tab and turns on tab audio. Friends install nothing.';
   toExt({t:'cmd',url:state.v,playing:state.playing,time:Math.max(0,expected()),rate:state.rate||1})}
 const r3=onReel;onReel=s=>{r3(s);card.hidden=!s.web;resetChatVisibility()};
 setInterval(()=>{if(state?.web&&ext)webApply()},4000);
