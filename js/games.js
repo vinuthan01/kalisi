@@ -3,7 +3,7 @@ const LIST={'Classic board games':'ludo|Ludo|2-4;chess|Chess|2;ttt|Tic Tac Toe|2
 'Party games':'uno|UNO|2-5;pictionary|Pictionary|2-5;imposter|Imposter word|3-5;character|Guess the character|2-5;quiz|Quiz battle|2-5;hangman|Hangman|2-5;chain|Word chain|2-5;typing|Typing race|2-5;reaction|Reaction test|2-5;truth|Truth or dare|2-5',
 'More games':'drawing|Guess the drawing|2-5;pics|Four pics one word|2-5;hilo|Higher or lower|2-5;simon|Simon says|2-5;mancala|Mancala|2;backgammon|Backgammon|2;yahtzee|Yahtzee|2-5;mastermind|Mastermind|2;number|Number guess battle|2-5;song|Guess the song|2-5',
 'Solo games':'minesweeper|Minesweeper|1'};
-const GAME_COLORS=['var(--or)','var(--te)','var(--ye)','var(--text)','var(--mute)'];
+const GAME_COLORS=['var(--p1,#df5423)','var(--te)','var(--ye)','var(--text)','var(--mute)'];
 const GAMES={};let G=null,hid=false,chessSelected=null,mineFlagMode=false;
 const rnd=n=>Math.floor(Math.random()*n),nx=(G,s)=>G.players[(G.players.indexOf(s)+1)%G.players.length],grid=(w,h)=>[...Array(h)].map(()=>Array(w).fill(null));
 const die=d=>d?String.fromCodePoint(9855+d):'🎲',hit=(l,r,c)=>l?.some(([y,x])=>y==r&&x==c);

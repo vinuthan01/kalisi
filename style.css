@@ -1,7 +1,7 @@
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#09090b;--line:rgba(242,237,228,.11);--text:#F2EDE4;--mute:#97928b;--or:#E25923;--ye:#EAB416;--te:#1C8E86;--mono:'Kalam',cursive}
 html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font:13px/1.55 var(--mono);letter-spacing:.012em}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px at 8% 0,#e2592326,#0000),radial-gradient(800px at 100% 35%,#1c8e8626,#0000),radial-gradient(600px at 50% 110%,#eab41618,#0000)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px at 8% 0,color-mix(in srgb,var(--or) 15%,transparent),#0000),radial-gradient(800px at 100% 35%,#1c8e8626,#0000),radial-gradient(600px at 50% 110%,#eab41618,#0000)}
 body:after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3,.logo,.halls strong{font-family:'Kalam',cursive;font-stretch:normal;font-weight:700;letter-spacing:-.02em;line-height:1}a{color:inherit;text-decoration:none}
 button,summary,input,select{font:600 12px var(--mono);color:var(--text);background:#f2ede40b;border:1px solid var(--line);border-radius:99px;min-height:38px;padding:0 14px}
@@ -192,8 +192,8 @@ body:after{opacity:.035}
 .hero h1{font-size:clamp(64px,10.5vw,132px);letter-spacing:-.02em;line-height:.94}
 .hero p{font-size:17px}
 .eyebrow{padding:6px 15px;border-color:#17171725;background:#f8f3e98c;letter-spacing:.11em}
-.acts .hot{box-shadow:0 8px 18px #df542328}
-.acts .hot:hover{box-shadow:0 10px 24px #df542340,3px 3px 0 #171717}
+.acts .hot{box-shadow:0 8px 18px color-mix(in srgb,var(--or) 16%,transparent)}
+.acts .hot:hover{box-shadow:0 10px 24px color-mix(in srgb,var(--or) 25%,transparent),3px 3px 0 #171717}
 .scene{perspective:1500px;perspective-origin:50% 35%;min-height:0;padding:16px 0 30px}
 .home-stage{
   position:relative;isolation:isolate;
@@ -207,7 +207,7 @@ body:after{opacity:.035}
 .home-stage:before{
   content:"";position:absolute;z-index:-1;inset:12px;border:1px solid #17171745;
   border-radius:12px;transform:translateZ(-16px) translateY(14px);
-  background:linear-gradient(135deg,#e9b51b,#168d84 52%,#df5423);
+  background:linear-gradient(135deg,#e9b51b,#168d84 52%,var(--or));
   box-shadow:0 34px 50px #17171720
 }
 .stage-head{transform:translateZ(10px);height:30px;margin:0 -20px 16px}
@@ -350,7 +350,7 @@ footer{margin-top:76px;border-color:#1717171c}
 }
 :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
 :root[data-theme="dark"] body:before{
-  background:radial-gradient(850px at 8% 0,#df54231c,#0000 68%),radial-gradient(850px at 100% 35%,#168d841a,#0000 70%),radial-gradient(650px at 50% 110%,#e9b51b10,#0000 72%)
+  background:radial-gradient(850px at 8% 0,color-mix(in srgb,var(--or) 11%,transparent),#0000 68%),radial-gradient(850px at 100% 35%,#168d841a,#0000 70%),radial-gradient(650px at 50% 110%,#e9b51b10,#0000 72%)
 }
 :root[data-theme="dark"] button,
 :root[data-theme="dark"] summary,
@@ -1070,3 +1070,29 @@ option{background:var(--bg);color:var(--text)}
 #room .room-meta{font-size:13px;gap:6px}
 #room .room-meta i,#room .room-meta #watchCount{display:none}
 #room #roomCode{font-size:20px;line-height:1}
+
+/* Colour themes: only the accent changes. Persimmon is the original orange and has no override. */
+:root[data-accent="chartreuse"]{--or:#586800;--on-or:#fff}
+:root[data-accent="chartreuse"][data-theme="dark"]{--or:#C8E636;--on-or:#171717}
+:root[data-accent="teal"]{--or:#1A6B72;--on-or:#fff}
+:root[data-accent="teal"][data-theme="dark"]{--or:#3FA7B0;--on-or:#171717}
+:root[data-accent="ochre"]{--or:#805800;--on-or:#fff}
+:root[data-accent="ochre"][data-theme="dark"]{--or:#D49B2A;--on-or:#171717}
+:root[data-accent="plum"]{--or:#4A2545;--on-or:#fff}
+:root[data-accent="plum"][data-theme="dark"]{--or:#B873AC;--on-or:#171717}
+:root[data-accent="sage"]{--or:#45664F;--on-or:#fff}
+:root[data-accent="sage"][data-theme="dark"]{--or:#9AB8A3;--on-or:#171717}
+:root[data-accent] button.hot,:root[data-accent] .demo s.hot,:root[data-accent] .acts .hot,:root[data-accent] #room #play,:root[data-accent] #room #play.icon-only{color:var(--on-or)!important}
+#home .accent-toggle,#room .accent-toggle{display:grid;place-items:center;width:36px;min-width:36px;min-height:34px;padding:0;flex:none}
+.accent-toggle i,.accent-menu i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px #8886,inset 0 1px 2px #fff5}
+.accent-toggle i{background:var(--or)}
+.accent-menu{position:fixed;inset:auto;margin:0;width:176px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);box-shadow:0 18px 48px #0006}
+.accent-menu:popover-open{display:grid;gap:2px}
+.accent-menu button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:34px;padding:0 10px;border:1px solid transparent!important;border-radius:10px;background:transparent!important;color:var(--text)!important;box-shadow:none;text-align:left}
+.accent-menu button:hover{background:color-mix(in srgb,var(--text) 8%,transparent)!important}
+.accent-menu button[aria-pressed="true"]{border-color:var(--or)!important}
+@media(max-width:760px){
+  #home .nav{grid-template-columns:1fr auto auto auto auto auto 1fr;grid-template-areas:"brand brand brand brand brand brand brand" ". command profile font accent theme ." "links links links links links links links"}
+  #home .accent-toggle{grid-area:accent}
+}
+:root[data-accent] .stage-screen button.hot span{color:inherit}
