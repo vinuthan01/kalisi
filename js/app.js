@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id),COL=['#FF5A5F','#FFB547','#3DFFB0','#3DD6FF','#A66BFF'],EMO=['❤️','😂','😮','👏','🍿'];
 let sync,seat=-1,seats={},state=null,player,ytReady=false;
 const room=location.hash.slice(1).replace(/[^\w-]/g,'');
-$('code').textContent=room.toUpperCase();
-$('roomCode').textContent=room.toUpperCase();
+$('code').textContent=room;
+$('roomCode').textContent=room;
 window.onhashchange=()=>location.reload();
 const hasYouTubeVideo=()=>Boolean(state?.v&&!state.web&&!state.v.startsWith('kalisi-file:'));
 function onYouTubeError(e){

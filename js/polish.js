@@ -25,7 +25,7 @@ const skeleton=el('div','skeleton-shell',sp);el('span','skeleton-label',skeleton
 el('div','skeleton-screen',skeleton);el('span','skeleton-line',skeleton);el('span','skeleton-line short',skeleton);sp.hidden=true;
 $('send').onclick=()=>$('say').onkeydown({key:'Enter',target:$('say')});
 $('enter').addEventListener('click',()=>$('msg').textContent='Threading the film…');
-const ticketHeading=el('h2','');ticketHeading.append('Room ',Object.assign(el('span','room-code'),{textContent:room.toUpperCase()}));$('ticket').prepend(ticketHeading);
+const ticketHeading=el('h2','');ticketHeading.append('Room ',Object.assign(el('span','room-code'),{textContent:room}));$('ticket').prepend(ticketHeading);
 $('fullLabel').textContent='Full screen';
 const updateFullscreenControl=()=>{
   const active=!!document.fullscreenElement||$('room').classList.contains('pseudo')||$('room').classList.contains('fs'),label=active?'Exit full screen (F)':'Full screen (F)';
