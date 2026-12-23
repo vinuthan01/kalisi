@@ -26,7 +26,7 @@ window.createSync=async function(){
         if(m.t==='hello'){
           i=[m.seat,0,1,2,3,4].find(n=>n>=0&&!seats[n]);
           if(i===undefined)return c.send({t:'full'});
-          links[i]={c,seen:Date.now()};seats[i]={...m.me,joined:m.me.joined||now()};
+          links[i]={c,seen:Date.now()};seats[i]={...m.me,joined:now()}; // the room sets join order, never the guest
           c.send({t:'welcome',seat:i,seats,state,game,chat,time:now()});return showSeats();
         }
         if(links[i]?.c!==c)return;

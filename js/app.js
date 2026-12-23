@@ -9,7 +9,7 @@ function onYouTubeError(e){
   if(!hasYouTubeVideo())return;
   toast(e?.data===153?'YouTube needs an HTTP(S) page referrer to embed this video.':`YouTube could not load this video${e?.data==null?'':` (error ${e.data})`}. Try another link.`);
 }
-window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{controls:0,fs:0,disablekb:1,playsinline:1,rel:0},events:{onReady:()=>{player=dual(player);ytReady=true;apply()},onError:onYouTubeError,onStateChange:e=>e.data===1&&$('screen').classList.remove('tap')}})};
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{controls:0,fs:0,disablekb:1,playsinline:1,rel:0},events:{onReady:()=>{player=dual(player);ytReady=true;apply()},onError:onYouTubeError,onStateChange:e=>{if(e.data===1)$('screen').classList.remove('tap');if(e.data===0&&player.getVideoData()?.video_id===state?.v)window.KalisiEnded?.()}}})};
 const name=()=>seats[seat]?.name||'Someone';
 const toast=t=>{if($('toasts').lastChild?.textContent===t)return;const d=document.createElement('div');d.textContent=t;$('toasts').append(d);setTimeout(()=>d.remove(),3500)};
 const expected=()=>state.time+(state.playing?(sync.now()-state.at)/1000:0);

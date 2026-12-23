@@ -28,7 +28,7 @@ function count(n){const c=$('count');if(!c.hidden)return;c.hidden=false;(functio
 $('help').onclick=()=>$('manual').showModal();
 $('manualTour').onclick=()=>{$('manual').close();startTour()};
 $('fade').oninput=e=>$('chat').style.opacity=e.target.value/100;
-const STEPS=[['url','Paste a video link, then Load or Queue it'],['play','Play or pause for everyone'],['seek','Drag the film strip to jump'],['sync','Out of step? Re-sync here'],['invite','Invite friends with a ticket']];
+const STEPS=[['url','Paste a video link, then press Bring it up or Queue'],['play','Play or pause for everyone'],['seek','Drag the timeline to jump'],['sync','Out of step? Re-sync here'],['invite','Invite friends with a ticket']];
 function tour(i){document.querySelector('.spot')?.classList.remove('spot');const s=STEPS[i];$('tour').hidden=!s;if(!s)return;$(s[0]).classList.add('spot');$('tip').textContent=s[1];$('next').onclick=()=>tour(i+1)}
 function startTour(){try{if(localStorage.cinemaTour)return}catch{}tour(0)}
 $('skipTour').onclick=()=>tour(99);$('never').onclick=()=>{tour(99);try{localStorage.cinemaTour=1}catch{}};

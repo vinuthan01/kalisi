@@ -5,17 +5,21 @@ const fsChat=document.createElement('div');fsChat.id='fsChat';fsChat.setAttribut
 document.head.insertAdjacentHTML('beforeend',`<style>
 #fsChat{display:none}
 #room.fs #fsChat{display:flex;flex-direction:column;gap:6px;position:fixed;right:20px;bottom:clamp(150px,24vh,230px);width:min(340px,70vw);z-index:30;pointer-events:none;text-align:right;color:#fff;font-size:16px;text-shadow:0 1px 3px #000,0 0 8px #000;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
-#room.fs:not(.nochat) #fsChat.show{opacity:var(--fs-chat,1)}
+#room.fs:not(.nochat) #fsChat,#room.fs #fsChat.show{opacity:var(--fs-chat,1)}
 #room.fs #chatOverlay,#room.fs #chat h3,#room.fs #log,#room.fs #typing{display:none!important}
 #room.fs aside,#room.fs #chat{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
 #room.fs aside::before,#room.fs aside::after,#room.fs #chat::before,#room.fs #chat::after{display:none!important}
-#room.fs #chat .send{display:flex!important;opacity:0}
-#room.fs #chat .send:focus-within{opacity:1;pointer-events:auto}
+#room.fs aside{opacity:1!important}
+#room.fs #chat .send{display:flex!important;gap:8px;position:fixed;right:20px;bottom:clamp(150px,24vh,230px);width:min(340px,70vw);margin:0;z-index:31;opacity:0;pointer-events:none;transition:opacity .3s}
+#room.fs #chat .send input{flex:1;min-width:0;background:#000a!important;color:#fff!important}
+#room.fs #chat .send button{background:#000a!important;color:#fff!important}
+#room.fs.fs-show #chat .send,#room.fs #chat .send:focus-within{opacity:1;pointer-events:auto}
+#room.fs #fsChat{bottom:calc(clamp(150px,24vh,230px) + 64px)}
 </style>`);
 let fsChatT;
 const resetChatVisibility=()=>{
-  clearTimeout(fsChatT);fsChat.classList.add('show');
-  fsChatT=setTimeout(()=>fsChat.classList.remove('show'),5000)
+  clearTimeout(fsChatT);fsChat.classList.add('show');$('room').classList.add('fs-show');
+  fsChatT=setTimeout(()=>{fsChat.classList.remove('show');$('room').classList.remove('fs-show')},5000)
 };
 const baseMessage=message;
 message=(m,old)=>{
@@ -57,11 +61,11 @@ addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d?.kalisi)r
     if(m.t==='say')chat({text:String(m.text).slice(0,200)})}});
 postMessage({kalisi:'ping'},'*');
 const setChat=on=>{chatOn=on;$('room').classList.toggle('nochat',!on);$('chatBtn').classList.toggle('on',on);$('chatBtn').setAttribute('aria-pressed',String(on));resetChatVisibility();
-  const label=on?'Hide fullscreen chat (C)':'Show fullscreen chat (C)';
+  const label=on?'Chat: always show (C)':'Chat: auto-hide (C)';
   if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl($('chatBtn'),'message-circle',label);
-  else{$('chatBtnLabel').textContent=on?'Chat on':'Chat off';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
-  try{localStorage.kalisiFsChat=on?1:0}catch{}};
-try{chatOn=localStorage.kalisiFsChat!=='0'}catch{}setChat(chatOn);
+  else{$('chatBtnLabel').textContent=on?'Always show':'Auto-hide';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
+  try{localStorage.kalisiChat=on?1:0}catch{}};
+try{chatOn=localStorage.kalisiChat!=='0'}catch{}setChat(chatOn);
 $('chatBtn').onclick=()=>setChat(!chatOn);
 addEventListener('keydown',e=>{if(e.key==='c'&&!e.target.matches('input'))$('chatBtn').click()});
 $('room').addEventListener('mousemove',()=>{$('room').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('room').classList.add('idle'),3000);resetChatVisibility()});
@@ -72,3 +76,28 @@ $('seek').addEventListener('change',resetChatVisibility);
 $('full').addEventListener('click',()=>setTimeout(resetChatVisibility,0));
 $('play').addEventListener('click',resetChatVisibility);
 document.addEventListener('fullscreenchange',resetChatVisibility);
+// Play the next queued video when one ends. Only the host does it, so it cannot skip twice
+let advanced='';
+window.KalisiEnded=()=>{
+  if(!state?.q?.length||state.web||order()[0]!=seat)return;
+  const key=state.v+'|'+state.q.length;if(advanced===key)return;advanced=key;
+  if(state.v.startsWith('kalisi-file:'))window.KalisiSharing?.stop?.();
+  const[v,...q]=state.q;
+  sync.set('live/state',{lock:state.lock,q,v,web:isWeb(v),playing:true,time:0,at:sync.now()+3000,by:name(),votes:[]})
+};
+$('file').addEventListener('ended',()=>window.KalisiEnded());
+// While a tab is shared without the extension, the room buttons cannot control the movie: disable them
+let rsFrom=null,controlsOff=false;
+const evWeb=onEvent;onEvent=e=>{evWeb(e);if(e.k==='rs')rsFrom=e.s};
+setInterval(()=>{
+  if(seat<0)return;
+  if(liveFrom==null)rsFrom=null;
+  const off=liveFrom!=null&&!activeLocalFileId&&!(liveFrom===seat?remote:rsFrom===liveFrom);
+  if(off)$('now').textContent=liveFrom===seat?'Sharing: pause or seek on the movie tab':'Only the sharer can control this video';
+  else if(controlsOff)$('now').textContent='Ready when you are';
+  if(off===controlsOff&&!off)return;controlsOff=off;
+  for(const id of['play','back10','fwd10','seek']){$(id).disabled=off;$(id).style.opacity=off?.4:''}
+},700);
+// Mouse clicks must not leave a button focused, or Enter and Space press it again
+$('room').addEventListener('click',e=>{if(e.detail>0)e.target.closest('button,summary')?.blur()});
+for(const id of['seek','vol'])$(id).addEventListener('pointerup',e=>e.target.blur());
