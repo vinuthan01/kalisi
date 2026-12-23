@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 :root{color-scheme:dark;--bg:#09090b;--line:rgba(242,237,228,.11);--text:#F2EDE4;--mute:#97928b;--or:#E25923;--ye:#EAB416;--te:#1C8E86;--mono:'Kalam',cursive}
-html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font:13px/1.55 var(--mono)}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font:13px/1.55 var(--mono);letter-spacing:.012em}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px at 8% 0,#e2592326,#0000),radial-gradient(800px at 100% 35%,#1c8e8626,#0000),radial-gradient(600px at 50% 110%,#eab41618,#0000)}
 body:after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.055;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3,.logo,.halls strong{font-family:'Kalam',cursive;font-stretch:normal;font-weight:700;letter-spacing:-.02em;line-height:1}a{color:inherit;text-decoration:none}
@@ -54,7 +54,7 @@ button.hot,.demo s.hot{background:var(--or);color:#171717;border:2px solid #1717
 .nav{border-radius:0;box-shadow:none;background:#f8f3e9}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-note{font:10px/1.45 var(--mono);letter-spacing:.03em;color:var(--mute)}
-.logo{font-stretch:normal;letter-spacing:-.06em}
+.logo{font-stretch:normal;letter-spacing:-.025em}
 .links{display:flex;gap:18px;color:var(--text);font-size:11px}
 .links a:hover{text-decoration:underline;text-underline-offset:4px}
 #home .nav{position:relative;top:0;width:100%;max-width:none;margin:0;padding:14px max(24px,calc((100vw - 1180px)/2));border-width:0 0 1px}
@@ -189,7 +189,7 @@ body:after{opacity:.035}
   transform:perspective(1200px) rotateX(var(--copy-tilt-x)) rotateY(var(--copy-tilt-y));
   transform-style:preserve-3d
 }
-.hero h1{font-size:clamp(64px,10.5vw,132px);letter-spacing:-.085em;line-height:.83}
+.hero h1{font-size:clamp(64px,10.5vw,132px);letter-spacing:-.02em;line-height:.94}
 .hero p{font-size:17px}
 .eyebrow{padding:6px 15px;border-color:#17171725;background:#f8f3e98c;letter-spacing:.11em}
 .acts .hot{box-shadow:0 8px 18px #df542328}
@@ -217,11 +217,11 @@ body:after{opacity:.035}
   border:7px solid #111;border-radius:9px;
   box-shadow:inset 0 1px 18px #f4efe50b,0 18px 34px #0005
 }
-.stage-screen b{font-size:clamp(24px,4.2vw,44px);letter-spacing:-.055em}
+.stage-screen b{font-size:clamp(24px,4.2vw,44px);letter-spacing:-.015em;line-height:1.08}
 .stage-couch{transform:translateZ(8px);padding-top:14px;letter-spacing:.16em}
 .seat-dots i{width:32px;height:32px;border-color:#f4efe550;background:#ffffff08}
 .wrap>section:not(.hero){padding-top:68px}
-#halls>h2,.feature-title{font-size:clamp(32px,4.5vw,54px);letter-spacing:-.065em}
+#halls>h2,.feature-title{font-size:clamp(32px,4.5vw,54px);letter-spacing:-.02em;line-height:1.08}
 .halls{gap:14px}
 .halls button{
   min-height:160px;padding:20px;border:1px solid #17171720;border-top:2px solid var(--c);
@@ -230,7 +230,7 @@ body:after{opacity:.035}
   transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s
 }
 .halls button:hover{translate:0 -5px;box-shadow:0 22px 40px #17171714,inset 0 1px #fff9}
-.halls button strong{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.06em}
+.halls button strong{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.015em;line-height:1.1}
 .halls em{border-top-color:#17171718}
 .bento{gap:16px}
 .feature-title{margin-bottom:4px}
@@ -246,7 +246,7 @@ body:after{opacity:.035}
 .tile:nth-of-type(2):before{content:"02 / PLAYLIST · VOTE"}
 .tile:nth-of-type(3):before{content:"03 / CHAT · LIVE"}
 .tile:nth-of-type(4):before{content:"04 / ARCADE · ROOM"}
-.tile h3{font-size:clamp(25px,3vw,42px);letter-spacing:-.065em}
+.tile h3{font-size:clamp(25px,3vw,42px);letter-spacing:-.015em;line-height:1.12}
 .tile hr{border-top-color:#1717171c}
 .tile p{max-width:38ch;line-height:1.6}
 .demo s{background:#ffffff55;border-color:#1717171c}
@@ -279,7 +279,7 @@ footer{margin-top:76px;border-color:#1717171c}
   #home .nav .links{gap:10px}
   #home .nav .stripe{width:24px}
   .wrap>.hero{padding-top:82px}
-  .hero h1{font-size:clamp(52px,13vw,76px);letter-spacing:-.075em}
+  .hero h1{font-size:clamp(52px,13vw,76px);letter-spacing:0;line-height:.98}
   .scene{padding:8px 0 22px}
   .home-stage{padding:0 12px 12px;border-radius:9px}
   .stage-head{margin:0 -12px 10px;height:25px}
@@ -489,7 +489,7 @@ option{background:var(--bg);color:var(--text)}
     padding-top:112px;padding-bottom:72px;text-align:left
   }
   #home .copy{justify-items:start;gap:22px}
-  #home .hero h1{font-size:clamp(62px,7vw,98px);line-height:.88;letter-spacing:-.08em}
+  #home .hero h1{font-size:clamp(62px,7vw,98px);line-height:.94;letter-spacing:-.02em}
   #home .hero p{max-width:34ch;margin-left:2px}
   #home .acts{justify-content:flex-start}
   #home .scene{width:100%;margin:0;padding:16px 0 24px}
@@ -698,16 +698,26 @@ option{background:var(--bg);color:var(--text)}
   #home .nav{
     display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
     grid-template-areas:"brand command profile theme" "links links links links";
-    gap:6px;padding:8px 10px
+    gap:6px;padding:8px 10px;max-width:100%;overflow:visible
   }
-  #home .brand{grid-area:brand;gap:7px;min-width:0}
-  #home .links{grid-area:links;justify-content:flex-end;gap:4px;padding:3px 2px 0}
-  #home .command-toggle{grid-area:command;min-width:36px;padding:0 5px}
-  #home .profile-toggle{grid-area:profile;padding:0 6px}
-  #home .theme-toggle{grid-area:theme;padding:0 8px}
+  #home .brand{grid-area:brand;gap:6px;min-width:0;white-space:nowrap}
+  #home .brand .logo{flex:none;font-size:22px}
+  #home .brand-script{flex:none;margin-left:-3px;font-size:24px}
+  #home .links{grid-area:links;min-width:0;justify-content:flex-end;gap:clamp(2px,1vw,6px);padding:3px 2px 0}
+  #home .links a{padding:5px 4px;font-size:clamp(8px,2.5vw,10px)}
+  #home .command-toggle,#home .profile-toggle,#home .theme-toggle{min-width:34px;min-height:34px;flex:none}
+  #home .command-toggle{grid-area:command;padding:0 4px}
+  #home .profile-toggle{grid-area:profile;padding:0 5px}
+  #home .theme-toggle{grid-area:theme;width:34px;padding:0;gap:0}
   .brand-script{font-size:23px}
   .profile-label,.theme-label{display:none}
   #room .keys{gap:4px}
+}
+@media(max-width:360px){
+  #home .nav{gap:4px;padding-inline:8px}
+  #home .brand-script{display:none}
+  #home .command-toggle span{padding-inline:3px;font-size:9px}
+  #home .links{gap:1px}
 }
 @media(prefers-reduced-motion:reduce){
   .skeleton-screen,.skeleton-line{animation:none}
