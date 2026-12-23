@@ -5,7 +5,7 @@ const fsChat=document.createElement('div');fsChat.id='fsChat';fsChat.setAttribut
 document.head.insertAdjacentHTML('beforeend',`<style>
 #fsChat{display:none}
 #room.fs #fsChat{display:flex;flex-direction:column;gap:6px;position:fixed;right:20px;bottom:clamp(150px,24vh,230px);width:min(340px,70vw);z-index:30;pointer-events:none;text-align:right;color:#fff;font-size:16px;text-shadow:0 1px 3px #000,0 0 8px #000;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
-#room.fs:not(.nochat) #fsChat,#room.fs #fsChat.show{opacity:var(--fs-chat,1)}
+#room.fs #fsChat.show{opacity:var(--fs-chat,1)}
 #room.fs #chatOverlay,#room.fs #chat h3,#room.fs #log,#room.fs #typing{display:none!important}
 #room.fs aside,#room.fs #chat{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none}
 #room.fs aside::before,#room.fs aside::after,#room.fs #chat::before,#room.fs #chat::after{display:none!important}
@@ -13,13 +13,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #room.fs #chat .send{display:flex!important;gap:8px;position:fixed;right:20px;bottom:clamp(150px,24vh,230px);width:min(340px,70vw);margin:0;z-index:31;opacity:0;pointer-events:none;transition:opacity .3s}
 #room.fs #chat .send input{flex:1;min-width:0;background:#000a!important;color:#fff!important}
 #room.fs #chat .send button{background:#000a!important;color:#fff!important}
-#room.fs.fs-show #chat .send,#room.fs #chat .send:focus-within{opacity:1;pointer-events:auto}
+#room.fs:not(.idle) #chat .send,#room.fs #chat .send:has(input:focus:not(:placeholder-shown)){opacity:1;pointer-events:auto}
+#room.fs.nochat #fsChat,#room.fs.nochat #chat .send{display:none!important}
 #room.fs #fsChat{bottom:calc(clamp(150px,24vh,230px) + 64px)}
 </style>`);
 let fsChatT;
 const resetChatVisibility=()=>{
-  clearTimeout(fsChatT);fsChat.classList.add('show');$('room').classList.add('fs-show');
-  fsChatT=setTimeout(()=>{fsChat.classList.remove('show');$('room').classList.remove('fs-show')},5000)
+  clearTimeout(fsChatT);fsChat.classList.add('show');
+  fsChatT=setTimeout(()=>fsChat.classList.remove('show'),5000)
 };
 const baseMessage=message;
 message=(m,old)=>{
@@ -61,14 +62,19 @@ addEventListener('message',e=>{const d=e.data;if(e.source!==window||!d?.kalisi)r
     if(m.t==='say')chat({text:String(m.text).slice(0,200)})}});
 postMessage({kalisi:'ping'},'*');
 const setChat=on=>{chatOn=on;$('room').classList.toggle('nochat',!on);$('chatBtn').classList.toggle('on',on);$('chatBtn').setAttribute('aria-pressed',String(on));resetChatVisibility();
-  const label=on?'Chat: always show (C)':'Chat: auto-hide (C)';
-  if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl($('chatBtn'),'message-circle',label);
-  else{$('chatBtnLabel').textContent=on?'Always show':'Auto-hide';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
-  try{localStorage.kalisiChat=on?1:0}catch{}};
-try{chatOn=localStorage.kalisiChat!=='0'}catch{}setChat(chatOn);
-$('chatBtn').onclick=()=>setChat(!chatOn);
+  const label=on?'Fullscreen chat on (C)':'Fullscreen chat off (C)';
+  if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl($('chatBtn'),on?'message-circle':'message-circle-off',label);
+  else{$('chatBtnLabel').textContent=on?'Chat on':'Chat off';$('chatBtn').setAttribute('aria-label',label);$('chatBtn').title=label}
+  try{localStorage.kalisiChatOn=on?1:0}catch{}};
+try{chatOn=localStorage.kalisiChatOn!=='0'}catch{}setChat(chatOn);
+$('chatBtn').onclick=()=>{setChat(!chatOn);toast(chatOn?'Fullscreen chat on':'Fullscreen chat off')};
 addEventListener('keydown',e=>{if(e.key==='c'&&!e.target.matches('input'))$('chatBtn').click()});
-$('room').addEventListener('mousemove',()=>{$('room').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('room').classList.add('idle'),3000);resetChatVisibility()});
+// The timeline and the typing box share the idle class, so they hide together
+const wake=()=>{$('room').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('room').classList.add('idle'),3000)};
+$('room').addEventListener('mousemove',()=>{wake();resetChatVisibility()});
+for(const type of['pointerdown','keydown'])$('room').addEventListener(type,wake);
+$('say').addEventListener('focus',wake);
+document.addEventListener('fullscreenchange',wake);
 $('room').addEventListener('pointerdown',resetChatVisibility);
 $('room').addEventListener('keydown',resetChatVisibility);
 $('seek').addEventListener('input',resetChatVisibility);
