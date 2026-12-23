@@ -1,0 +1,8 @@
+{"manifest_version":3,"name":"Kalisi Sync","version":"1.0","description":"Sync any HTML5 video with your Kalisi room.",
+"permissions":["storage","tabs"],"host_permissions":["<all_urls>"],
+"background":{"service_worker":"background.js","scripts":["background.js"]},
+"browser_specific_settings":{"gecko":{"id":"kalisi-sync@vinuthan01"}},
+"action":{"default_popup":"popup.html"},
+"content_scripts":[
+{"matches":["https://vinuthan01.github.io/kalisi/*","http://localhost/*"],"js":["bridge.js"],"run_at":"document_start"},
+{"matches":["<all_urls>"],"exclude_matches":["https://vinuthan01.github.io/kalisi/*","http://localhost/*"],"js":["video.js"],"all_frames":true}]}
