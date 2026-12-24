@@ -1,0 +1,50 @@
+/* Phones and touch screens only. Desktop never matches this query. */
+.m-full{display:none}
+@media (max-width:760px),(hover:none) and (pointer:coarse){
+  /* 1. Header scrolls away with the page */
+  #home .nav{position:relative;top:0;margin:10px auto 0;border-radius:20px;backdrop-filter:none}
+  #home .wrap>.hero{padding-top:36px}
+  #home .command-toggle,#room .command-toggle{display:none}
+  #home .nav .m-full{grid-area:command}
+  .m-full{display:inline-grid;place-items:center;width:36px;min-width:36px;min-height:34px;padding:0;font-size:18px}
+  .m-full[hidden]{display:none}
+
+  /* 2. Preview card: one clean frame, no 3D layers */
+  #home .scene{perspective:none;padding:8px 0}
+  #home .copy,#home .home-stage{transform:none!important}
+  #home .home-stage{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:none}
+  #home .home-stage:before{display:none}
+  #home .stage-head,#home .stage-screen,#home .stage-couch{transform:none}
+  #home .stage-head{margin:0;padding:12px;border-bottom:1px solid var(--line)}
+  #home .stage-screen{margin:10px;aspect-ratio:auto;padding:28px 12px;border:0;border-radius:12px;box-shadow:none;
+    background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--or) 24%,#101012),#101012 72%);color:#f4efe5}
+  #home .stage-preview-status{color:#d1c9ba}
+  #home .stage-preview-track{width:100%;background:#f4efe533}
+  #home .stage-screen>div{width:100%}
+  #home .stage-preview-actions button{min-height:42px;color:#f4efe5;background:#ffffff14;border-color:#f4efe544}
+  #home .stage-preview-actions button.hot{background:var(--or);color:#171717}
+  #home .stage-couch{padding:6px 10px 16px;color:var(--mute)}
+
+  /* Room */
+  input:not([type=range]):not([type=checkbox]){font-size:16px} /* stops zoom while typing */
+  .grip{display:none}
+  .no-share #share{display:none}
+  #getRemote,#getx{display:none!important}
+  #room:not(.fs) .cols{grid-template-columns:minmax(0,1fr);padding:10px 8px}
+  #room:not(.fs) #screen{width:100%;min-width:0}
+  #room .control-group{position:relative;justify-content:center}
+  #room .control-group button,#room .control-group summary{min-height:42px}
+  #room .control-group button.icon-control,#room .keys details summary.icon-control{flex:0 0 42px;width:42px;min-width:42px}
+  #room .control-group details{position:static}
+  #room .control-group .pop,#room .control-group #emo{left:0;right:0;bottom:calc(100% + 6px);min-width:0;justify-content:center;flex-wrap:wrap}
+
+  /* Full screen with chat */
+  #room.fs{height:100dvh}
+  #room.fs .deck{bottom:max(6px,env(safe-area-inset-bottom));padding:4px 8px}
+  #room.fs #now{display:none}
+  #room.fs .keys{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+  #room.fs .control-group{flex:0 0 auto;flex-wrap:nowrap}
+  #room.fs .control-group .pop{position:fixed;bottom:100px;max-height:50vh;overflow:auto}
+  #room.fs #chat .send{bottom:112px;right:10px;width:min(300px,70vw)}
+  #room.fs #fsChat{bottom:168px;right:10px;font-size:14px;max-height:40vh;overflow:hidden;justify-content:flex-end}
+}

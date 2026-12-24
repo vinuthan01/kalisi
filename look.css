@@ -1,0 +1,25 @@
+/* Spotlight for "Create a private room" */
+#home .acts{width:100%;max-width:460px}
+#home .acts #create{width:100%;flex-direction:column;gap:2px;min-height:78px;padding:12px 18px;border:0;border-radius:18px;
+  font-size:19px;font-weight:700;white-space:normal;color:var(--on-or,#171717);background:var(--or);animation:spotlight 2.4s ease-out infinite}
+#home .acts #create::after{content:"Free, no account, up to 5 people";font-size:11px;font-weight:400}
+#home .acts .joinbar{width:100%;justify-content:space-between}
+#home .acts .joinbar input{flex:1;min-width:0}
+@keyframes spotlight{
+  0%{box-shadow:0 10px 34px color-mix(in srgb,var(--or) 45%,transparent),0 0 0 0 color-mix(in srgb,var(--or) 60%,transparent)}
+  70%,100%{box-shadow:0 10px 34px color-mix(in srgb,var(--or) 45%,transparent),0 0 0 14px transparent}
+}
+@media(prefers-reduced-motion:reduce){#home .acts #create{box-shadow:0 10px 34px color-mix(in srgb,var(--or) 45%,transparent)}}
+
+/* Two extra text styles. The Telugu name keeps its handwritten font. */
+:root[data-font="classic"] body,:root[data-font="classic"] body *:not(.brand-script){font-family:Lora,Georgia,serif!important;letter-spacing:normal!important}
+:root[data-font="typewriter"] body,:root[data-font="typewriter"] body *:not(.brand-script){font-family:'Courier Prime','Courier New',monospace!important;letter-spacing:normal!important}
+:root[data-font="typewriter"] .hero h1{font-size:clamp(34px,10vw,76px)!important}
+:root[data-font] body .brand-script{font-family:'Lakki Reddy','Nirmala UI',cursive!important}
+.font-icon{font-family:inherit}
+
+/* Full screen with a mouse: the timeline box shows only when the pointer is near it */
+@media (hover:hover) and (pointer:fine){
+  #room.fs:not(.deck-near) .deck:not(:focus-within):not(:has(details[open])){opacity:0;pointer-events:none}
+  #room.fs.deck-near .deck{opacity:1;pointer-events:auto}
+}
