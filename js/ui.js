@@ -11,15 +11,18 @@
 })();
 (()=>{
   const root=document.documentElement,homeNav=document.querySelector('#home .nav');
+  const STYLES={handwritten:'Hand',normal:'Normal',classic:'Classic',typewriter:'Typewriter'},keys=Object.keys(STYLES);
   let style='handwritten';
-  try{style=localStorage.getItem('kalisi-font-style')==='normal'?'normal':'handwritten'}catch(error){console.warn('Could not read the saved font style.',error)}
+  try{const saved=localStorage.getItem('kalisi-font-style');if(STYLES[saved])style=saved}catch(error){console.warn('Could not read the saved font style.',error)}
   root.dataset.font=style;
+  const fonts=document.createElement('link');fonts.rel='stylesheet';fonts.href='https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:wght@400;700&display=swap';document.head.append(fonts);
   if(!homeNav)return;
   const button=document.createElement('button');button.type='button';button.className='font-toggle';
   button.innerHTML='<span class="font-icon" aria-hidden="true">Aa</span><span class="font-label"></span>';
   homeNav.insertBefore(button,homeNav.querySelector('.theme-toggle'));
-  const apply=()=>{const normal=style==='normal';root.dataset.font=style;button.querySelector('.font-label').textContent=normal?'Normal':'Hand';button.setAttribute('aria-pressed',String(normal));button.setAttribute('aria-label',`Switch to ${normal?'handwritten':'normal'} text`);button.title=`Text style: ${normal?'normal':'handwritten'}`};
-  apply();button.addEventListener('click',()=>{style=style==='normal'?'handwritten':'normal';apply();try{localStorage.setItem('kalisi-font-style',style)}catch(error){console.warn('Could not save the font style.',error)}})
+  const next=()=>keys[(keys.indexOf(style)+1)%keys.length];
+  const apply=()=>{root.dataset.font=style;button.querySelector('.font-label').textContent=STYLES[style];button.title=`Text style: ${STYLES[style]}`;button.setAttribute('aria-label',`Text style ${STYLES[style]}. Switch to ${STYLES[next()]}`)};
+  apply();button.addEventListener('click',()=>{style=next();apply();try{localStorage.setItem('kalisi-font-style',style)}catch(error){console.warn('Could not save the font style.',error)}})
 })();
 (()=>{const sc=$('screen'),stage=document.querySelector('.home-stage'),copy=document.querySelector('#home .copy'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const side of['l','r','t','b']){const h=el('i','grip g'+side,sc);h.title='Drag to resize, double-click to reset';h.onclick=e=>e.stopPropagation();h.ondblclick=()=>sc.style.width='';
@@ -262,3 +265,9 @@ const openCommands=()=>{if(document.querySelector('dialog[open]'))return;command
 document.querySelectorAll('.command-toggle').forEach(button=>button.addEventListener('click',openCommands));
 window.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openCommands()}});
 })();
+
+// "Near" means over the timeline box or within 30px of it
+(()=>{const room=$('room'),deck=room.querySelector('.deck');
+room.addEventListener('pointermove',e=>{const r=deck.getBoundingClientRect(),gap=30;
+  room.classList.toggle('deck-near',e.clientX>r.left-gap&&e.clientX<r.right+gap&&e.clientY>r.top-gap)});
+room.addEventListener('pointerleave',()=>room.classList.remove('deck-near'))})();

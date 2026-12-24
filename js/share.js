@@ -44,10 +44,24 @@ function showLive(from,stream,localId=null){
   updateFileNotice()
 }
 function hideLive(){liveFrom=null;activeLocalFileId=null;live.hidden=true;lv.srcObject=null;updateFileNotice()}
+// Movies need steady frames more than extra sharpness, so say so once the connection is up
+function smoothVideo(call){
+  const pc=call.peerConnection;if(!pc)return;
+  const tune=()=>{
+    if(pc.connectionState!=='connected')return;
+    for(const sender of pc.getSenders()){
+      if(sender.track?.kind!=='video')continue;
+      const settings=sender.getParameters();if(!settings.encodings?.length)continue;
+      settings.encodings[0].maxBitrate=4000000;settings.encodings[0].maxFramerate=30;settings.degradationPreference='maintain-framerate';
+      sender.setParameters(settings).catch(error=>console.warn('Could not tune the shared video.',error))
+    }
+  };
+  pc.addEventListener('connectionstatechange',tune);tune()
+}
 function callShare(i){
   if(!shareStream||+i===seat||shareCalls.some(call=>call.peer===vid(i)))return;
   const metadata={share:seat};if(localFileShare&&localFileId)metadata.localFile=localFileId;
-  try{const c=voice.call(vid(i),shareStream,{metadata});if(c){shareCalls.push(c);const forget=()=>{shareCalls=shareCalls.filter(call=>call!==c)};c.on('close',forget);c.on('error',error=>{forget();console.warn('Could not send the shared video.',error)})}}
+  try{const c=voice.call(vid(i),shareStream,{metadata});if(c){shareCalls.push(c);smoothVideo(c);const forget=()=>{shareCalls=shareCalls.filter(call=>call!==c)};c.on('close',forget);c.on('error',error=>{forget();console.warn('Could not send the shared video.',error)})}}
   catch(error){console.error('Could not connect to share the video.',error);toast('Could not connect to share the video. Check your connection.')}
 }
 function stopShare(){
@@ -118,7 +132,7 @@ shareBtn.onclick=async()=>{if(shareStream)return stopShare();
   try{shareStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:false})}
   catch(error){if(error.name==='NotAllowedError'||error.name==='AbortError')return;console.error('Could not start screen sharing.',error);toast('Could not start screen sharing. Check your browser permissions.');return}
   if(!shareStream.getAudioTracks().length)toast('No sound: stop, then share again with “Share tab audio” on');
-  shareStream.getVideoTracks()[0].onended=stopShare;if(state?.playing)send({playing:false});player?.pauseVideo?.();
+  shareStream.getVideoTracks()[0].contentHint='motion';shareStream.getVideoTracks()[0].onended=stopShare;if(state?.playing)send({playing:false});player?.pauseVideo?.();
   showLive(seat,shareStream);shareUI(true);Object.keys(seats).forEach(callShare);sync.emit({k:'share',on:1})};
 const evShare=onEvent;onEvent=e=>{evShare(e);if(e.k!=='share'||e.s===seat)return;if(e.on){liveFrom=e.s;toast((seats[e.s]?.name||'A friend')+(isLocalFile(state?.v)&&fileOwner(state.v)===e.s?' started sharing a local video':' started sharing a tab'))}else if(e.s===liveFrom)hideLive()};
 const seatShare=onSeats;onSeats=()=>{seatShare();const now=Object.keys(seats);now.filter(i=>!shareKnown.includes(i)).forEach(i=>setTimeout(()=>callShare(i),2000));shareKnown=now;if(liveFrom!=null&&!seats[liveFrom])hideLive()};
