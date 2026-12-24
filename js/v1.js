@@ -3,6 +3,9 @@ let voice,mic,cameraStream,want=false,ptt=false,known=[],target,ac,tc=0,tt=0;con
 const el=(tag,cls,p)=>{const d=document.createElement(tag);d.className=cls;p?.append(d);return d};
 const vid=i=>'vinu-cinema-'+room+'-v'+i;
 const cameraTray=el('div','camera-tray');cameraTray.id='cameraTray';cameraTray.hidden=true;cameraTray.setAttribute('role','region');cameraTray.setAttribute('aria-label','Room cameras');$('stage').append(cameraTray);
+// Click a friend's camera to make it the big one; click it again (or your own) to go back to yours
+cameraTray.onclick=e=>{const t=e.target.closest('.camera-tile');if(!t)return;const pick=!t.classList.contains('big')&&+t.dataset.seat!==seat;
+  cameraTray.querySelector('.big')?.classList.remove('big');if(pick)t.classList.add('big')};
 const cameraButton=document.createElement('button');cameraButton.id='camera';cameraButton.type='button';cameraButton.setAttribute('aria-pressed','false');$('mic').after(cameraButton);
 function updateCameraButton(){const active=!!cameraStream,label=active?'Turn camera off':'Turn camera on';cameraButton.setAttribute('aria-label',label);cameraButton.title=label;cameraButton.setAttribute('aria-pressed',String(active));cameraButton.classList.toggle('on',active);
   if(window.lucide&&window.KalisiControls)window.KalisiControls.setIconControl(cameraButton,active?'video':'video-off',label);else cameraButton.textContent=active?'Camera on':'Camera'}
