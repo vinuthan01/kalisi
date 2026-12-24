@@ -1,0 +1,22 @@
+/* Let the React and More menus open above the control bar */
+#room .keys,#room.fs .keys{overflow:visible;flex-wrap:wrap}
+/* Draw on screen: the layer sits on the video, below chat and the timeline box */
+#drawLayer{position:absolute;z-index:6;pointer-events:none;touch-action:none}
+#room.drawing #drawLayer{pointer-events:auto;cursor:crosshair}
+#drawBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:4px}
+#drawBar button{min-height:34px;padding:0 10px;font-size:11px}
+#drawBar .swatch{width:34px;padding:0;background:var(--c)!important}
+#drawBar button[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:1px}
+#drawBtn.on{border-color:var(--or)!important}
+/* Phones in full screen: keep the toolbar on one line and lift the chat above it */
+@media (hover:none) and (pointer:coarse){
+  #room.fs #drawBar{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+  #room.fs.drawing #chat .send{bottom:156px!important}
+  #room.fs.drawing #fsChat{bottom:212px!important;max-height:30vh}
+}
+/* While drawing in full screen: nothing pops up, only a small exit button stays */
+#drawExit{display:none}
+#room.fs.drawing #drawExit{display:inline-flex;position:fixed;z-index:12;top:12px;left:50%;translate:-50% 0;color:#F2EDE4;background:#000a;border-color:#F2EDE45c}
+#room.fs.drawing:not(.chat-near) #chat .send:not(:has(input:focus)){opacity:0!important;pointer-events:none!important}
+#room.fs.drawing.chat-near:not(.stroking):not(.nochat) #chat .send{opacity:1!important;pointer-events:auto!important}
+#room.fs.stroking .deck,#room.fs.stroking #chat .send{opacity:0!important;pointer-events:none!important}
