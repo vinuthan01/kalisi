@@ -44,7 +44,32 @@ function showLive(from,stream,localId=null){
   updateFileNotice()
 }
 function hideLive(){liveFrom=null;activeLocalFileId=null;live.hidden=true;lv.srcObject=null;updateFileNotice()}
-// Movies need steady frames more than extra sharpness, so say so once the connection is up
+// Share quality picker in the room's gear menu
+const QUALITY={
+  '480':{label:'480p (smoothest)',height:480,bitrate:1500000,keep:'maintain-framerate'},
+  '720':{label:'720p (recommended)',height:720,bitrate:3500000,keep:'maintain-resolution'},
+  '1080':{label:'1080p (needs fast upload)',height:1080,bitrate:6000000,keep:'maintain-resolution'}
+};
+let shareQuality='720';
+try{const saved=localStorage.getItem('kalisi-share-quality');if(QUALITY[saved])shareQuality=saved}catch(error){console.warn('Could not read the share quality.',error)}
+(()=>{
+  const menu=document.querySelector('#more .pop');if(!menu)return;
+  const label=document.createElement('label'),pick=document.createElement('select');label.textContent='Share quality ';pick.id='shareQuality';
+  for(const[key,q]of Object.entries(QUALITY))pick.add(new Option(q.label,key));
+  pick.value=shareQuality;
+  pick.onchange=()=>{shareQuality=pick.value;
+    try{localStorage.setItem('kalisi-share-quality',shareQuality)}catch(error){console.warn('Could not save the share quality.',error)}
+    shareCalls.forEach(call=>call.tune?.())};
+  label.append(pick);menu.append(label)
+})();
+// H.264 can use the laptop's video chip, which leaves more power for frame rate
+function preferH264(call){
+  const codecs=globalThis.RTCRtpSender?.getCapabilities?.('video')?.codecs;if(!codecs)return;
+  const sorted=[...codecs].sort((a,b)=>(b.mimeType==='video/H264')-(a.mimeType==='video/H264'));
+  for(const t of call.peerConnection?.getTransceivers()||[])
+    if(t.sender.track?.kind==='video')try{t.setCodecPreferences(sorted)}catch(error){console.warn('Could not prefer H.264.',error)}
+}
+// Keep the picture sharp: if the connection or computer struggles, drop frames before pixels
 function smoothVideo(call){
   const pc=call.peerConnection;if(!pc)return;
   const tune=()=>{
@@ -52,16 +77,19 @@ function smoothVideo(call){
     for(const sender of pc.getSenders()){
       if(sender.track?.kind!=='video')continue;
       const settings=sender.getParameters();if(!settings.encodings?.length)continue;
-      settings.encodings[0].maxBitrate=4000000;settings.encodings[0].maxFramerate=30;settings.degradationPreference='maintain-framerate';
+      const q=QUALITY[shareQuality],height=sender.track.getSettings().height||720;
+      settings.encodings[0].maxBitrate=q.bitrate;settings.encodings[0].maxFramerate=30;
+      settings.encodings[0].scaleResolutionDownBy=Math.max(1,height/q.height);
+      settings.degradationPreference=q.keep;
       sender.setParameters(settings).catch(error=>console.warn('Could not tune the shared video.',error))
     }
   };
-  pc.addEventListener('connectionstatechange',tune);tune()
+  call.tune=tune;pc.addEventListener('connectionstatechange',tune);tune()
 }
 function callShare(i){
   if(!shareStream||+i===seat||shareCalls.some(call=>call.peer===vid(i)))return;
   const metadata={share:seat};if(localFileShare&&localFileId)metadata.localFile=localFileId;
-  try{const c=voice.call(vid(i),shareStream,{metadata});if(c){shareCalls.push(c);smoothVideo(c);const forget=()=>{shareCalls=shareCalls.filter(call=>call!==c)};c.on('close',forget);c.on('error',error=>{forget();console.warn('Could not send the shared video.',error)})}}
+  try{const c=voice.call(vid(i),shareStream,{metadata});if(c){shareCalls.push(c);preferH264(c);smoothVideo(c);const forget=()=>{shareCalls=shareCalls.filter(call=>call!==c)};c.on('close',forget);c.on('error',error=>{forget();console.warn('Could not send the shared video.',error)})}}
   catch(error){console.error('Could not connect to share the video.',error);toast('Could not connect to share the video. Check your connection.')}
 }
 function stopShare(){
@@ -129,7 +157,7 @@ const openFileButton=el('button','',$('more').querySelector('.pop'));openFileBut
 shareBtn.onclick=async()=>{if(shareStream)return stopShare();
   if(!navigator.mediaDevices?.getDisplayMedia)return toast('Sharing needs a desktop browser');
   if(liveFrom!=null)return toast('Someone is already sharing');
-  try{shareStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:false})}
+  try{shareStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60},width:{ideal:1920},height:{ideal:1080}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:false})}
   catch(error){if(error.name==='NotAllowedError'||error.name==='AbortError')return;console.error('Could not start screen sharing.',error);toast('Could not start screen sharing. Check your browser permissions.');return}
   if(!shareStream.getAudioTracks().length)toast('No sound: stop, then share again with “Share tab audio” on');
   shareStream.getVideoTracks()[0].contentHint='motion';shareStream.getVideoTracks()[0].onended=stopShare;if(state?.playing)send({playing:false});player?.pauseVideo?.();

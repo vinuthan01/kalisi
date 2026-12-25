@@ -18,3 +18,24 @@ document.addEventListener('fullscreenchange',()=>{
   else if(!document.fullscreenElement)screen.orientation?.unlock?.()
 });
 })();
+
+// Phones: controls sit on the video and show when you tap it. Chat sits under the video.
+addEventListener('load',()=>{
+  if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;
+  const room=$('room'),stage=$('stage'),deck=room.querySelector('.deck'),bar=$('drawBar');
+  room.classList.add('ph');stage.append(deck);if(bar)stage.after(bar);
+  let timer;
+  const hide=()=>{room.classList.remove('ctl');deck.querySelectorAll('details[open]').forEach(d=>d.open=false)};
+  const show=()=>{room.classList.add('ctl');clearTimeout(timer);
+    timer=setTimeout(()=>deck.querySelector('details[open]')||deck.contains(document.activeElement)&&document.activeElement.matches('input')?show():hide(),4000)};
+  room.addEventListener('click',e=>{
+    if(deck.contains(e.target)){show();return}
+    // In full screen any empty spot counts, not only the video
+    if(!stage.contains(e.target)&&!(room.classList.contains('fs')&&!e.target.closest('aside,#drawExit')))return;
+    if(room.classList.contains('drawing')||e.target.closest('button,a,input,.camera-tray'))return;
+    e.stopPropagation();room.classList.contains('ctl')?hide():show()
+  },true);
+  deck.addEventListener('input',show);
+  stage.addEventListener('dblclick',e=>e.stopPropagation(),true);
+  show()
+});
