@@ -48,3 +48,40 @@
   #room.fs #chat .send{bottom:112px;right:10px;width:min(300px,70vw)}
   #room.fs #fsChat{bottom:168px;right:10px;font-size:14px;max-height:40vh;overflow:hidden;justify-content:flex-end}
 }
+
+/* Phones: tap the video for controls, chat right below it */
+@media (hover:none) and (pointer:coarse){
+  #room.ph #stage{position:relative}
+  #room.ph .deck{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+  #room.ph.ctl:not(.drawing) .deck{opacity:1!important;pointer-events:auto!important}
+  #room.ph:not(.fs) .deck{position:absolute;inset:0;z-index:8;margin:0;padding:6px 8px;width:auto;translate:none;backdrop-filter:none;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:0;border-radius:inherit;box-shadow:none;
+    background:linear-gradient(#0003,#000a 45%,#000d);color:#F2EDE4}
+  #room.ph:not(.fs) .deck .keys{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:space-between;gap:4px;order:1}
+  #room.ph:not(.fs) .deck .line{order:2;margin:0}
+  #room.ph:not(.fs) .deck #now,#room.ph:not(.fs) #vol,#room.ph:not(.fs) #chatBtn{display:none}
+  #room.ph:not(.fs) .deck .control-group{border:0;background:none;padding:0;gap:4px;flex:0 0 auto;flex-wrap:nowrap}
+  #room.ph:not(.fs) .deck .control-group:first-child{flex:0 0 100%;gap:16px;margin-top:14px}
+  #room.ph:not(.fs) .deck .control-group button,#room.ph:not(.fs) .deck .control-group summary{min-height:36px;height:36px;color:#F2EDE4;background-color:#0007}
+  #room.ph:not(.fs) .deck .control-group button.icon-control,#room.ph:not(.fs) .deck summary.icon-control{flex:0 0 36px;width:36px;min-width:36px}
+  #room.ph:not(.fs) .deck #play{background-color:var(--or);color:#171717}
+  #room.ph .deck .control-group .pop,#room.ph .deck #emo{position:fixed;left:8px;right:8px;bottom:8px;top:auto;width:auto;max-height:65vh;overflow:auto;z-index:30;color:var(--text);background:var(--bg)}
+  #room.ph .deck .pop button{color:var(--text);background-color:transparent}
+
+  #room.ph:not(.fs) .cols{display:flex;flex-direction:column;gap:8px}
+  #room.ph:not(.fs) .cols>.main,#room.ph:not(.fs) .cols>aside{display:contents}
+  #room.ph:not(.fs) #stage{order:1}
+  #room.ph:not(.fs) #drawBar{order:2}
+  #room.ph:not(.fs) #chat{order:3;min-height:0;height:auto}
+  #room.ph:not(.fs) #chat #log{height:24vh;min-height:110px;overflow:auto}
+  #room.ph:not(.fs) .main>section.box{order:4}
+  #room.ph:not(.fs) aside>.box:not(#chat),#room.ph:not(.fs) #chat~*{order:5}
+}
+@media (hover:none) and (pointer:coarse){
+  #room.ph.fs #stage{display:flex!important;flex-direction:column;justify-content:center;height:100dvh}
+  #room.ph.fs #screen{flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0 auto!important;max-height:100dvh}
+}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){
+  #room.ph.fs.ctl #chat .send{bottom:216px!important}
+  #room.ph.fs.ctl #fsChat{bottom:272px!important}
+}

@@ -1,20 +1,75 @@
-# Kalisi
+<div align="center">
 
-**Watch together, wherever you are.** Kalisi is a free browser watch party for up to five people, with synchronized playback, live chat, voice, video, screen sharing, and games. No account is needed.
+# Kalisi · కలిసి
 
-**Site:** [vinuthan01.github.io/kalisi](https://vinuthan01.github.io/kalisi/) · **Source:** [github.com/vinuthan01/kalisi](https://github.com/vinuthan01/kalisi)
+### Watch together, wherever you are
+
+A free watch party in your browser for up to five people. No account needed.
+
+[**Open Kalisi**](https://vinuthan01.github.io/kalisi/) · [Source](https://github.com/vinuthan01/kalisi)
+
+![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-1572B6?logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-222?logo=javascript) ![PeerJS](https://img.shields.io/badge/PeerJS-WebRTC-orange) ![License](https://img.shields.io/badge/License-MIT-green)
+
+<img src="./screenshots/home.png" alt="Kalisi home page" width="92%">
+
+</div>
 
 ## Screenshots
 
-<p align="center">
-  <img src="./screenshots/home.png" alt="Kalisi home page and interactive watch-party preview" width="48%">
-  <img src="./screenshots/features.png" alt="Playback, queue, chat, and games feature cards" width="48%">
-</p>
-<p align="center">
-  <img src="./screenshots/rooms.png" alt="Four public rooms, each showing its current seat count" width="70%">
-</p>
+### A room with chat and drawing
 
-## What Kalisi does
+<img src="./screenshots/room.png" alt="Watch room with a drawing on the screen, chat and games">
+
+### On phones
+
+<p align="center"><img src="./screenshots/mobile.png" alt="Home page and room on a phone" width="75%"></p>
+
+### Feature cards
+
+<img src="./screenshots/features.png" alt="Feature section of the home page">
+
+## Highlights
+
+| | |
+| --- | --- |
+| 🎬 **Synced playback** | Play, pause and seek together, or let only the host control |
+| 🖥️ **Screen sharing** | Share a tab or screen at 480p, 720p or 1080p |
+| ✏️ **Draw on screen** | Everyone sees your lines live on the video |
+| 💬 **Stay close** | Chat, reactions, voice, camera and shared cursors |
+| 🎲 **Eight games** | Seven multiplayer games and Minesweeper |
+| 📱 **Phone friendly** | Touch layout and full screen with chat |
+| 🎨 **Your style** | Dark or light, six colours, four text styles |
+
+## Draw on screen
+
+Press the **pencil** button or **D**. Choose one of the colours and a thin or thick pen. Lines fade after 8 seconds unless **Keep** is on.
+
+- **Undo** removes your last line and **Clear mine** removes all of yours. **Clear all** is for the host.
+- Press **Done** or **Esc** to stop drawing.
+- People who join later do not see earlier lines.
+
+## Screen share quality
+
+Open the **gear menu** and pick **Share quality**. It can be changed while sharing.
+
+| Option | Best for |
+| --- | --- |
+| 480p | Slow computer or connection |
+| 720p (default) | Most rooms |
+| 1080p | Fast upload and a strong laptop |
+
+These are targets, not guarantees. The sharer sends a separate stream to every viewer, so more viewers need more upload and processing power. Kalisi asks for H.264 first, which many laptops can encode in hardware.
+
+> Services such as Netflix and JioHotstar protect their video, so sharing them usually shows a black screen. Share only videos you have the right to share.
+
+## Text styles and phones
+
+- The **Aa** button on the home page cycles through **Hand** (Kalam), **Normal**, **Classic** (Lora) and **Typewriter** (Courier Prime). The Telugu name stays handwritten.
+- On phones, tap the video to show the controls and timeline. Chat sits right below the video.
+- Phones can watch, chat and see a shared screen. Phone browsers generally cannot share their own screen. A home page full screen button appears where the browser supports it.
+- In full screen with a mouse, the timeline box appears when the pointer is near it.
+
+## Everything Kalisi does
 
 - **Private watch rooms:** create a room and share its link. A room has five seats total, including its host.
 - **Public rooms:** join one of the four rooms on the home page. Their current occupancy is shown when the room service is reachable.
@@ -24,8 +79,8 @@
 - **Watch-party communication:** text chat, typing indicators, emoji reactions, shared cursor indicators, voice chat, camera, and screen sharing.
 - **Local profile and theme:** save a display name and light/dark theme preference on this device. The name is used when joining rooms.
 - **Eight built-in games:** seven multiplayer games and a solo Minesweeper board.
-- **Optional browser extension:** synchronize compatible HTML5 videos on websites such as Cinejoy, including timeline duration and seek updates, with room-wide playback controls and an optional chat overlay.
-- **Handwritten typography:** the site uses Kalam, an open-source typeface distributed under the SIL Open Font License 1.1.
+- **Optional browser extension:** synchronize compatible HTML5 videos on websites, including timeline duration and seek updates, with room-wide playback controls and an optional chat overlay.
+- **Four text styles:** Hand, Normal, Classic and Typewriter.
 - **Interactive visual design:** responsive feature cards, a pointer-reactive watch-stage preview, and a subtle headline tilt. Motion effects respect the reduced-motion preference.
 
 ## Home page
@@ -61,7 +116,7 @@ Create a room or enter its code, then choose a display name. Share the room usin
 - Camera previews stack in a vertical strip over the stage so the player keeps its width; camera name labels stay compact in fullscreen.
 - The host can select another person in **Watching now** to mute their microphone or remove them from the room.
 - **Ready** marks your seat as ready. The host can switch playback permissions between **Everyone** and **Host only**.
-- In fullscreen, controls fade after inactivity; moving or interacting brings them back. **Chat pinned** keeps the chat panel visible; **Auto-hide chat** lets it fade after five seconds of inactivity and show again when a new message arrives. **Chat opacity** adjusts its transparency.
+- In fullscreen, controls fade after inactivity; on a computer, move the pointer near the timeline box to bring it back. **Chat pinned** keeps the chat panel visible; **Auto-hide chat** lets it fade after five seconds of inactivity and show again when a new message arrives. **Chat opacity** adjusts its transparency.
 - **Get remote control** opens the extension instructions. **Help** opens the booth manual and guided tour. **Leave** exits the room.
 
 ### Room control reference
@@ -76,6 +131,8 @@ Create a room or enter its code, then choose a display name. Share the room usin
 | Mute / Volume | Adjust playback sound |
 | Mic / Camera | Start or stop your microphone/camera |
 | React | Send an emoji reaction |
+| Draw | Draw on the video for everyone |
+| Share quality | Choose 480p, 720p or 1080p for screen sharing |
 | Chat pinned / Auto-hide chat | Keep fullscreen chat visible or let it fade while idle and wake on new messages |
 | Full screen | Expand the room stage |
 | Skip vote | Vote to move to the next queued video |
@@ -101,6 +158,7 @@ Create a room or enter its code, then choose a display name. Share the room usin
 | C | Toggle chat |
 | 1–5 | Send one of the five reactions |
 | Hold V | Push-to-talk while held |
+| D / Esc | Start / stop drawing |
 
 The **Help** dialog includes these shortcuts and can start the guided tour. Button sounds can be muted there too.
 
@@ -156,7 +214,9 @@ Open <http://localhost:8000>. Do not open `index.html` directly as a `file://` U
 
 - `index.html` — home page, room interface, dialogs, and script loading.
 - `style.css`, `games.css` — responsive site and game styling.
-- `js/` — room sync, video playback, public rooms, chat, media sharing, UI, and games.
+- `look.css` — create room spotlight, extra text styles and full screen timeline behaviour.
+- `mobile.css`, `draw.css` — phone layout and drawing styles.
+- `js/` — room sync, video playback, public rooms, chat, media sharing, UI, games, `draw.js` and `mobile.js`.
 - `extension/` — Kalisi Sync extension source.
 - `kalisi-extension.zip` — packaged extension download.
 - `screenshots/` — README screenshots.
