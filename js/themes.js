@@ -44,3 +44,14 @@ tools.append(menu);
 menu.addEventListener('toggle',e=>{if(e.newState!=='open')return;const r=open.getBoundingClientRect();
   menu.style.top=r.bottom+6+'px';menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px'});
 })();
+
+// Everyone can see who has the mic on
+(()=>{
+const box=el('div','',$('stage'));box.id='micBadges';box.setAttribute('role','status');box.setAttribute('aria-label','Microphones on');
+const on=new Set();
+const draw=()=>{const text=[...on].filter(i=>seats[i]).map(i=>'🎤 '+(i===seat?'You':seats[i].name));
+  if(box.dataset.text===text.join('|'))return;box.dataset.text=text.join('|');
+  box.replaceChildren(...text.map(t=>{const chip=document.createElement('span');chip.textContent=t;return chip}))};
+const before=onEvent;onEvent=e=>{before(e);if(e.k!=='pos')return;e.m?on.add(+e.s):on.delete(+e.s);draw()};
+const seatsBefore=onSeats;onSeats=()=>{seatsBefore();for(const i of on)if(!seats[i])on.delete(i);draw()};
+})();
