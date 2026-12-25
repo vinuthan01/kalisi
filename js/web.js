@@ -20,7 +20,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 let fsChatT;
 const resetChatVisibility=()=>{
   clearTimeout(fsChatT);fsChat.classList.add('show');
-  fsChatT=setTimeout(()=>fsChat.classList.remove('show'),5000)
+  fsChatT=setTimeout(()=>fsChat.classList.remove('show'),9000)
 };
 const baseMessage=message;
 message=(m,old)=>{

@@ -32,3 +32,15 @@ menu.addEventListener('toggle',e=>{
   menu.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px'
 })
 })();
+
+// Room header: profile, colour, light/dark and text style live in one small "Look" menu
+(()=>{
+const tools=document.querySelector('#room .tools');if(!tools)return;
+const menu=document.createElement('div');menu.id='lookMenu';menu.popover='auto';menu.setAttribute('aria-label','Look and profile');
+const open=document.createElement('button');open.type='button';open.id='lookBtn';open.textContent='Aa';open.title='Look and profile';open.setAttribute('aria-label','Look and profile');open.popoverTargetElement=menu;
+tools.insertBefore(open,$('invite'));
+for(const name of['.profile-toggle','.font-toggle','.accent-toggle','.theme-toggle']){const b=tools.querySelector(name);if(b)menu.append(b)}
+tools.append(menu);
+menu.addEventListener('toggle',e=>{if(e.newState!=='open')return;const r=open.getBoundingClientRect();
+  menu.style.top=r.bottom+6+'px';menu.style.left=Math.max(8,Math.min(r.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px'});
+})();

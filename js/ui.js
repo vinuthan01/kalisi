@@ -16,13 +16,13 @@
   try{const saved=localStorage.getItem('kalisi-font-style');if(STYLES[saved])style=saved}catch(error){console.warn('Could not read the saved font style.',error)}
   root.dataset.font=style;
   const fonts=document.createElement('link');fonts.rel='stylesheet';fonts.href='https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Lora:wght@400;700&display=swap';document.head.append(fonts);
-  if(!homeNav)return;
-  const button=document.createElement('button');button.type='button';button.className='font-toggle';
-  button.innerHTML='<span class="font-icon" aria-hidden="true">Aa</span><span class="font-label"></span>';
-  homeNav.insertBefore(button,homeNav.querySelector('.theme-toggle'));
+  const buttons=[...document.querySelectorAll('#home .nav,#room .tools')].map(box=>{
+    const button=document.createElement('button');button.type='button';button.className='font-toggle';
+    button.innerHTML='<span class="font-icon" aria-hidden="true">Aa</span><span class="font-label"></span>';
+    box.insertBefore(button,box.querySelector('.theme-toggle'));return button});
   const next=()=>keys[(keys.indexOf(style)+1)%keys.length];
-  const apply=()=>{root.dataset.font=style;button.querySelector('.font-label').textContent=STYLES[style];button.title=`Text style: ${STYLES[style]}`;button.setAttribute('aria-label',`Text style ${STYLES[style]}. Switch to ${STYLES[next()]}`)};
-  apply();button.addEventListener('click',()=>{style=next();apply();try{localStorage.setItem('kalisi-font-style',style)}catch(error){console.warn('Could not save the font style.',error)}})
+  const apply=()=>{root.dataset.font=style;for(const button of buttons){button.querySelector('.font-label').textContent=STYLES[style];button.title=`Text style: ${STYLES[style]}`;button.setAttribute('aria-label',`Text style ${STYLES[style]}. Switch to ${STYLES[next()]}`)}};
+  apply();for(const button of buttons)button.addEventListener('click',()=>{style=next();apply();try{localStorage.setItem('kalisi-font-style',style)}catch(error){console.warn('Could not save the font style.',error)}});
 })();
 (()=>{const sc=$('screen'),stage=document.querySelector('.home-stage'),copy=document.querySelector('#home .copy'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const side of['l','r','t','b']){const h=el('i','grip g'+side,sc);h.title='Drag to resize, double-click to reset';h.onclick=e=>e.stopPropagation();h.ondblclick=()=>sc.style.width='';

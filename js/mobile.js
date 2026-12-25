@@ -27,8 +27,16 @@ addEventListener('load',()=>{
   let timer;
   const hide=()=>{room.classList.remove('ctl');deck.querySelectorAll('details[open]').forEach(d=>d.open=false)};
   const show=()=>{room.classList.add('ctl');clearTimeout(timer);
-    timer=setTimeout(()=>deck.querySelector('details[open]')||deck.contains(document.activeElement)&&document.activeElement.matches('input')?show():hide(),4000)};
+    timer=setTimeout(()=>deck.querySelector('details[open]')||(deck.contains(document.activeElement)&&document.activeElement.matches('input'))||document.activeElement===$('say')?show():hide(),4000)};
+  // Two quick taps on the video (or any empty spot in full screen) open the local video picker
+  let lastTap=0;
   room.addEventListener('click',e=>{
+    const full=room.classList.contains('fs');
+    if((stage.contains(e.target)||(full&&!e.target.closest('aside,#drawExit')))&&!room.classList.contains('drawing')&&!e.target.closest('button,a,input,select,label,summary,.pop,.camera-tray')){
+      const now=Date.now();
+      if(now-lastTap<400){lastTap=0;e.stopPropagation();show();openLocalVideo();return}
+      lastTap=now
+    }else lastTap=0;
     if(deck.contains(e.target)){show();return}
     // In full screen any empty spot counts, not only the video
     if(!stage.contains(e.target)&&!(room.classList.contains('fs')&&!e.target.closest('aside,#drawExit')))return;
@@ -36,6 +44,10 @@ addEventListener('load',()=>{
     e.stopPropagation();room.classList.contains('ctl')?hide():show()
   },true);
   deck.addEventListener('input',show);
+  // The full screen message box sits on top of the timeline box and hides with it
+  new ResizeObserver(()=>room.style.setProperty('--deck-h',deck.offsetHeight+'px')).observe(deck);
+  const send=room.querySelector('#chat .send');
+  for(const type of['click','input','focusin'])send.addEventListener(type,show);
   stage.addEventListener('dblclick',e=>e.stopPropagation(),true);
   show()
 });
