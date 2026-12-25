@@ -95,16 +95,16 @@
   #room.ph:not(.fs) #idle small{display:none}
 
   /* Short header: name + 3 buttons, room code, then the link row */
-  #room.ph .nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand look invite help" "meta meta meta meta" "link link link link";gap:6px;padding:10px;align-items:center}
-  #room.ph .tools{display:contents}
-  #room.ph .brand{grid-area:brand}
-  #room.ph #lookBtn{grid-area:look}
-  #room.ph #invite{grid-area:invite;width:36px}
-  #room.ph #help{grid-area:help;width:36px}
-  #room.ph .room-meta{grid-area:meta;width:auto;order:0}
-  #room.ph .linkbar{grid-area:link;display:flex;gap:6px}
-  #room.ph .linkbar input{flex:1;width:auto;min-width:0}
-  #room.ph .linkbar button{flex:0 0 auto;width:auto;padding:0 12px}
+  #room.ph:not(.fs) .nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand look invite help" "meta meta meta meta" "link link link link";gap:6px;padding:10px;align-items:center}
+  #room.ph:not(.fs) .tools{display:contents}
+  #room.ph:not(.fs) .brand{grid-area:brand}
+  #room.ph:not(.fs) #lookBtn{grid-area:look}
+  #room.ph:not(.fs) #invite{grid-area:invite;width:36px}
+  #room.ph:not(.fs) #help{grid-area:help;width:36px}
+  #room.ph:not(.fs) .room-meta{grid-area:meta;width:auto;order:0}
+  #room.ph:not(.fs) .linkbar{grid-area:link;display:flex;gap:6px}
+  #room.ph:not(.fs) .linkbar input{flex:1;width:auto;min-width:0}
+  #room.ph:not(.fs) .linkbar button{flex:0 0 auto;width:auto;padding:0 12px}
 }
 
 /* Phones, full screen: message box just above the timeline box, shown and hidden together */
@@ -113,4 +113,14 @@
   #room.ph.fs:not(.drawing) #chat .send{bottom:calc(var(--deck-h,100px) + max(6px,env(safe-area-inset-bottom)) + 8px)!important;right:10px;opacity:0!important;pointer-events:none!important}
   #room.ph.fs.ctl:not(.drawing):not(.nochat) #chat .send,#room.ph.fs:not(.drawing):not(.nochat) #chat .send:has(input:focus){opacity:1!important;pointer-events:auto!important}
   #room.ph.fs:not(.drawing) #fsChat{bottom:calc(var(--deck-h,100px) + max(6px,env(safe-area-inset-bottom)) + 62px)!important}
+}
+
+/* Phones: small play button and tight gaps */
+@media (hover:none) and (pointer:coarse){
+  #room.ph:not(.fs) .deck .control-group:first-child{gap:6px}
+  #room.ph:not(.fs) .deck #play.icon-only{flex:0 0 44px;width:44px;min-width:44px;height:36px;min-height:36px}
+  #room.ph.fs .deck .keys{justify-content:safe center;gap:6px}
+  #room.ph.fs .deck .control-group{gap:4px;padding:2px}
+  #room.ph.fs .deck #play.icon-only{width:48px;min-width:48px;height:42px}
+  #room.ph:not(.fs).ctl #micBadges{top:50px}
 }

@@ -33,3 +33,8 @@
 #room .tools #lookBtn{min-width:36px;font-weight:700}
 #room #lookMenu .theme-toggle::after{content:"Light / Dark"}
 #room #lookMenu .theme-label{display:none}
+
+/* Mic-on names on the video */
+#room:not(.fs) #stage{position:relative}
+#micBadges{position:absolute;top:8px;right:8px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#micBadges span{padding:3px 10px;border:1px solid #3DFFB0;border-radius:999px;background:#000b;color:#fff;font-size:12px}
