@@ -85,3 +85,32 @@
   #room.ph.fs.ctl #chat .send{bottom:216px!important}
   #room.ph.fs.ctl #fsChat{bottom:272px!important}
 }
+
+/* Phones: room buttons at the top of the video, playback and timeline at the bottom */
+@media (hover:none) and (pointer:coarse){
+  #room.ph:not(.fs) .deck .control-group:first-child{order:2;margin-top:0}
+  #room.ph:not(.fs) .deck .control-group:not(:first-child){order:1}
+  #room.ph:not(.fs) .deck #camera{min-width:36px;width:36px;flex:0 0 36px}
+  #room.ph:not(.fs) #idle h2{font-size:20px}
+  #room.ph:not(.fs) #idle small{display:none}
+
+  /* Short header: name + 3 buttons, room code, then the link row */
+  #room.ph .nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand look invite help" "meta meta meta meta" "link link link link";gap:6px;padding:10px;align-items:center}
+  #room.ph .tools{display:contents}
+  #room.ph .brand{grid-area:brand}
+  #room.ph #lookBtn{grid-area:look}
+  #room.ph #invite{grid-area:invite;width:36px}
+  #room.ph #help{grid-area:help;width:36px}
+  #room.ph .room-meta{grid-area:meta;width:auto;order:0}
+  #room.ph .linkbar{grid-area:link;display:flex;gap:6px}
+  #room.ph .linkbar input{flex:1;width:auto;min-width:0}
+  #room.ph .linkbar button{flex:0 0 auto;width:auto;padding:0 12px}
+}
+
+/* Phones, full screen: message box just above the timeline box, shown and hidden together */
+@media (hover:none) and (pointer:coarse){
+  #room.ph #stage{touch-action:manipulation}
+  #room.ph.fs:not(.drawing) #chat .send{bottom:calc(var(--deck-h,100px) + max(6px,env(safe-area-inset-bottom)) + 8px)!important;right:10px;opacity:0!important;pointer-events:none!important}
+  #room.ph.fs.ctl:not(.drawing):not(.nochat) #chat .send,#room.ph.fs:not(.drawing):not(.nochat) #chat .send:has(input:focus){opacity:1!important;pointer-events:auto!important}
+  #room.ph.fs:not(.drawing) #fsChat{bottom:calc(var(--deck-h,100px) + max(6px,env(safe-area-inset-bottom)) + 62px)!important}
+}
